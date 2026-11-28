@@ -177,6 +177,7 @@ svg.newrail .barrier{display:none}
 .pu-bg{position:absolute;max-width:none}
 .pu .fl-sig,.pu .fl-sub{text-shadow:0 0 6px #fff,0 0 3px #fff,0 2px 0 #fff}
 .pu-tuk{position:absolute;aspect-ratio:280/200;transform:translate(-62%,-92%) rotate(-28deg);transform-origin:62% 92%;transition:left .14s,top .14s;background-repeat:no-repeat;background-size:1600% 100%}
+.pu-fr{position:absolute;inset:0;background-repeat:no-repeat;background-size:1600% 100%}.pu-fr.b,.pu-tuk.hard .pu-fr.a{opacity:0}.pu-tuk.hard .pu-fr.b{opacity:1}
 .pu-boost{position:absolute;width:150%;left:-95%;top:30%;opacity:0;transform:rotate(-8deg)}
 .pu-tuk.boost .pu-boost{animation:puBoost .6s ease-out}
 @keyframes puBoost{0%{opacity:1;transform:translateX(20%) scale(.6)}100%{opacity:0;transform:translateX(-25%) scale(1.1)}}
@@ -3314,8 +3315,9 @@ async function playMini(eyebrow,stake,forceK,practice){
 }
 // นับถอยหลังแล้วคืน promise ที่จบเมื่อหมดเวลา
 function mgClock(sec,onTick){ const t0=performance.now(); return new Promise(r=>{ const iv=setInterval(()=>{ const left=sec-(performance.now()-t0)/1000; onTick(left); if(left<=0){ clearInterval(iv); r(); } },100); onTick(sec); }); }
-const MG_IMG={push:["minigame/push_bg.webp","minigame/push_flag.webp","minigame/push_boost.webp","minigame/push_heave.webp"],boat:["minigame/boat_bg.webp","minigame/boat_splash.webp","minigame/boat_wobble.webp","minigame/boat_drum.webp",...["l","r"].flatMap(a=>["up","dn"].map(b=>`minigame/boat_stick_${a}_${b}.webp`)),...["red","blue","green","yellow"].flatMap(c=>["a","b"].map(f=>`minigame/boat_${c}_${f}.webp`))],grill:["minigame/grill_bg.webp","minigame/grill_fg.webp",...["a","b","c"].flatMap(c=>["wait","yum","ugh"].map(m=>`minigame/cust_${c}_${m}.webp`)),"minigame/grill_smoke.webp","minigame/grill_yum.webp",...["raw","half","done","burnt"].map(u=>`minigame/moo_${u}.webp`)],mosq:["minigame/mosq_bg.webp","minigame/mosq.webp","minigame/mosq_hit.webp"],splash:["minigame/splash_bg.webp","minigame/granny.webp",...["A01","A02","A03","A04","A05","A06","A07","A08"].map(a=>`avatars/${a}_face.webp`)],tea:["minigame/tea_bg.webp","minigame/tea_filter_idle.webp","minigame/tea_cup.webp","minigame/tea_filter.webp"],somtam:["minigame/somtam_bg.webp","minigame/somtam_mortar.webp","minigame/somtam_mortar_mess.webp","minigame/somtam_pestle.webp"]};
-function mgPreload(k){ (MG_IMG[k]||[]).forEach(u=>{ const i=new Image(); i.src=u; }); }
+const MG_IMG={push:["minigame/push_bg.webp","minigame/push_flag.webp","minigame/push_boost.webp","minigame/push_heave.webp",...["red","blue","green","yellow"].flatMap(c=>["a","b"].map(f=>`minigame/push_${c}_${f}.webp`))],boat:["minigame/boat_bg.webp","minigame/boat_splash.webp","minigame/boat_wobble.webp","minigame/boat_drum.webp",...["l","r"].flatMap(a=>["up","dn"].map(b=>`minigame/boat_stick_${a}_${b}.webp`)),...["red","blue","green","yellow"].flatMap(c=>["a","b"].map(f=>`minigame/boat_${c}_${f}.webp`))],grill:["minigame/grill_bg.webp","minigame/grill_fg.webp",...["a","b","c"].flatMap(c=>["wait","yum","ugh"].map(m=>`minigame/cust_${c}_${m}.webp`)),"minigame/grill_smoke.webp","minigame/grill_yum.webp",...["raw","half","done","burnt"].map(u=>`minigame/moo_${u}.webp`)],mosq:["minigame/mosq_bg.webp","minigame/mosq.webp","minigame/mosq_hit.webp"],splash:["minigame/splash_bg.webp","minigame/granny.webp",...["A01","A02","A03","A04","A05","A06","A07","A08"].map(a=>`avatars/${a}_face.webp`)],tea:["minigame/tea_bg.webp","minigame/tea_filter_idle.webp","minigame/tea_cup.webp","minigame/tea_filter.webp"],somtam:["minigame/somtam_bg.webp","minigame/somtam_mortar.webp","minigame/somtam_mortar_mess.webp","minigame/somtam_pestle.webp"]};
+const MG_KEEP={};
+function mgPreload(k){ (MG_IMG[k]||[]).forEach(u=>{ if(MG_KEEP[u]) return; const i=new Image(); i.src=u; MG_KEEP[u]=i; try{ i.decode().catch(()=>{}); }catch(e){} }); }
 async function mgSomtam(ar,goal,score,tick){
   let n=0, live=true, messy=false;
   ar.classList.add("mg-somtam");
@@ -3518,7 +3520,7 @@ function lanePush(el,plan,ctx){
   const sig=el.querySelector(".fl-sig"), sub=el.querySelector(".fl-sub");
   el.classList.add("pu"); el.dataset.st="play";
   const pc=btColor(getComputedStyle(el).getPropertyValue("--pc"));
-  el.insertAdjacentHTML("beforeend",`<div class="pu-scene"><img class="pu-bg" src="minigame/push_bg.webp" alt=""><div class="pu-flag"></div><div class="pu-tuk"><img class="pu-boost" src="minigame/push_boost.webp" alt=""></div></div><div class="pu-heave">${T("ฮึบ!")}</div>`);
+  el.insertAdjacentHTML("beforeend",`<div class="pu-scene"><img class="pu-bg" src="minigame/push_bg.webp" alt=""><div class="pu-flag"></div><div class="pu-tuk"><div class="pu-fr a" style="background-image:url(minigame/push_${pc}_a.webp)"></div><div class="pu-fr b" style="background-image:url(minigame/push_${pc}_b.webp)"></div><img class="pu-boost" src="minigame/push_boost.webp" alt=""></div></div><div class="pu-heave">${T("ฮึบ!")}</div>`);
   const tuk=el.querySelector(".pu-tuk"), hv=el.querySelector(".pu-heave"), flag=el.querySelector(".pu-flag"), bgi=el.querySelector(".pu-bg"), share=(GROUP.push.goal(ctx&&ctx.n||1))/(ctx&&ctx.n||1);
   let taps=0, bonus=0, live=false, heaveAt=-1; const got=new Set(); let t0=0, frame=0, hardTo=0; const recent=[];
   // ภาพถนนสี่เหลี่ยมจัตุรัส วางแบบ cover · เส้นกลางถนน y = 0.963 − 0.77x (สัดส่วนของภาพ)
@@ -3528,7 +3530,8 @@ function lanePush(el,plan,ctx){
     Object.assign(bgi.style,{left:L+"px",top:Tp+"px",width:S+"px",height:S+"px"});
     const tw=Math.min(.27*S,.62*W); tuk.style.width=tw+"px"; flag.style.width=Math.min(.12*S,.26*W)+"px";
     const fx=Math.min(.9,geo.x1+.05); flag.style.left=(L+fx*S)+"px"; flag.style.top=(Tp+(road(fx)-.03)*S)+"px"; show(); };
-  const setFrame=hard=>{ tuk.style.backgroundImage=`url(minigame/push_${pc}_${hard?"b":"a"}.webp)`; tuk.style.backgroundPositionX=(frame/15*100)+"%"; };
+  const frs=[...tuk.querySelectorAll(".pu-fr")];
+  const setFrame=hard=>{ tuk.classList.toggle("hard",!!hard); frs.forEach(f=>f.style.backgroundPositionX=(frame/15*100)+"%"); };
   const show=()=>{ const v=taps+bonus; const q=Math.min(1,v/share); if(!geo.S){ sig.textContent=v; return; }
     const x=geo.x0+(geo.x1-geo.x0)*q; tuk.style.left=(geo.L+x*geo.S)+"px"; tuk.style.top=(geo.Tp+road(x)*geo.S)+"px"; sig.textContent=v; };
   const hard=ms=>{ clearTimeout(hardTo); setFrame(true); hardTo=setTimeout(()=>setFrame(false),ms); };
@@ -3538,7 +3541,7 @@ function lanePush(el,plan,ctx){
     frame=(frame+1)%16; recent.push(t); while(recent.length&&t-recent[0]>600) recent.shift();
     if(heaveAt>=0&&t-plan.heaves[heaveAt]<=450&&!got.has(heaveAt)){ got.add(heaveAt); bonus+=5; sub.textContent=T("ฮึบ! +5"); el.dataset.j="top"; sfx("coin");
       tuk.classList.remove("boost"); void tuk.offsetWidth; tuk.classList.add("boost"); hard(700); }
-    else if(recent.length>=5) hard(260); else setFrame(tuk.style.backgroundImage.includes("_b."));
+    else if(recent.length>=5) hard(260); else setFrame(tuk.classList.contains("hard"));
     show(); });
   return (async()=>{
     t0=performance.now(); live=true;
