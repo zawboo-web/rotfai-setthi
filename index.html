@@ -436,6 +436,7 @@ table.rep th{font-size:12px;color:var(--muted);font-weight:600}
 <div class="modal-wrap" id="modalWrap" hidden><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 
 <script src="map/scenery.js"></script>
+<script src="map/animals.js"></script>
 <script>
 'use strict';
 // ================= I18N =================
@@ -4582,7 +4583,9 @@ const BEATS={main:"051b1s1r1s1q1r1j1p211t1r1s1r1r1s1s1s1r1s1q1s1r1q1s1s1r1s1q1t1
 for(const k in BEATS){ let t=0; BEATS[k]=BEATS[k].match(/../g).map(v=>(t+=parseInt(v,36))/100); }
 // ท่าเต้นของแต่ละชนิด: [ยืดหด, โยกซ้ายขวา] · วัด เจดีย์ พระพุทธรูป และภูเขาอยู่นิ่ง
 const MOVES={pine:[.1,.11],tree:[.12,.08],palm:[.07,.16],bush:[.18,0],hill:[.13,0],hillS:[.17,0],karst:[.05,0],rock:[.08,0],rice:[0,.14],hut:[.1,0],
-  bowl:[.14,.06],mask:[.12,.09],naga:[.1,.1],dino:[.11,.05],elephant:[.12,.04],candle:[.07,.05],durian:[.14,.07],beach:[.05,.08]};
+  bowl:[.14,.06],mask:[.12,.09],naga:[.1,.07],dino:[.11,.05],elephant:[.12,.04],candle:[.07,.05],durian:[.14,.07],beach:[.05,.08]};
+// สัตว์แต่ละตัวจำท่าของตัวเองไว้ (ดู map/animals.js) มีท่าอื่นนอกจากเต้น จึงขยับได้แม้ปิดเพลง
+const HERD={};
 const SCENE={cv:$("scene"),img:null,sheet:null,sk:"",vis:[],amp:0,raf:0,last:0,skip:false,half:false,slow:0,cap:2,box:null};
 // ตำแหน่งในเพลงนับเป็นจังหวะ (ทศนิยม = อยู่ระหว่างจังหวะ) ไม่มีเพลงคืน null
 function beatNow(){
@@ -4605,8 +4608,9 @@ function sceneLayout(force){
   if(s.sk!==key){ s.sk=key; const t=s.sheet=document.createElement("canvas"); t.width=Math.ceil(SCENERY.w*u); t.height=Math.ceil(SCENERY.h*u); const g=t.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(s.img,0,0,SCENERY.w*u,SCENERY.h*u);
     if(night){ g.globalCompositeOperation="source-atop"; g.globalAlpha=night; g.fillStyle="#071327"; g.fillRect(0,0,t.width,t.height); } }
   const names=Object.keys(SCENERY.k), ox=VB[0]+x0/k, oy=VB[1]+y0/k, ex=VB[0]+x1/k, ey=VB[1]+y1/k;
-  s.vis=SCENERY.i.filter(([,x,y])=>x>ox-24&&x<ex+24&&y>oy-26&&y<ey+44).map(([n,x,y,z],i)=>({n:names[n],r:SCENERY.k[names[n]],x:(x-ox)*u,y:(y-oy)*u,z,i}));
-  sceneDraw(beatNow());
+  s.vis=SCENERY.i.filter(([,x,y])=>x>ox-24&&x<ex+24&&y>oy-26&&y<ey+44).map(([n,x,y,z],i)=>({n:names[n],r:SCENERY.k[names[n]],x:(x-ox)*u,y:(y-oy)*u,z,i,a:ANIMALS.kinds[names[n]]?HERD[n+":"+x+":"+y]=HERD[n+":"+x+":"+y]||ANIMALS.make(names[n]):null}));
+  s.night=night; s.live=s.vis.some(o=>o.a);
+  sceneDraw(beatNow()); sceneKick();
 }
 function sceneDraw(b){
   const s=SCENE,g=s.cv.getContext("2d"),u=s.u,A=b===null?0:s.amp; if(!s.sheet) return;
@@ -4614,24 +4618,27 @@ function sceneDraw(b){
   const f=b===null?0:b-Math.floor(b), sq=Math.cos(2*Math.PI*Math.pow(f,.8))*A, sway=b===null?0:Math.cos(Math.PI*b)*A;   // ยุบตรงจังหวะ แล้วยืดขึ้นก่อนจังหวะถัดไป
   for(const o of s.vis){
     const [ax,ay,w,h,bx,by]=o.r, m=MOVES[o.n], z=o.z; let sy=1,k=0,r=0,dx=0,dy=0;
-    if(m){ sy=1-m[0]*sq; k=-m[1]*sway; }
+    if(m){ const v=o.a?o.a.dance:1; sy=1-m[0]*sq*v; k=-m[1]*sway*v; }
     else if(o.n==="cloud") dx=2.2*u*sway*(o.i%2?1:-1);
     else if(o.n==="boat"){ r=.09*sway; dy=-1.2*u*sq; }
-    else if(o.n==="bird"){ sy=1-.35*sq; dy=1.5*u*sq; }
+    else if(o.n==="bird"){ const w=performance.now()/2600+o.x, v=Math.max(0,Math.min(1,.5+1.5*Math.sin(w))); sy=1-.35*sq*v; dx=5*u*Math.sin(w*.4)*A; dy=(1.5*sq*v+1.6*(1-v))*u*A; }   // กระพือเป็นช่วง ๆ สลับกับร่อน
     else if(o.n==="blade") r=b===null?0:(Math.floor(b)+f*f*(3-2*f))*Math.PI/6;
     const sx=(1+(1-sy)*.6)*z, c=Math.cos(r), n=Math.sin(r); sy*=z;
     g.setTransform(sx*c,sx*n,k*sy-n*sy,c*sy,o.x+dx,o.y+dy);
+    if(o.a){ g.scale(u,u); ANIMALS.draw(g,o.a,s.night); continue; }
     g.drawImage(s.sheet,ax*u,ay*u,w*u,h*u,bx*u,by*u,w*u,h*u);
   }
 }
 function sceneTick(t){
   const s=SCENE,b=reduced()?null:beatNow(),dt=Math.min(100,t-s.last||16); s.last=t; s.raf=0;
-  if(b===null&&s.amp<.02){ s.amp=0; sceneDraw(null); return; }   // เพลงหยุด: หยุดวาด ไม่กินแบต
+  const live=s.live&&!MUS.mini&&!reduced(), quiet=b===null&&s.amp<.02;
+  if(live) for(const o of s.vis) if(o.a) ANIMALS.step(o.a,dt/1000,b!==null);
+  if(quiet){ s.amp=0; s.skip=live&&!s.skip; if(!s.skip) sceneDraw(null); if(live) sceneKick(); return; }   // เพลงหยุด: วาดต่อครึ่งความเร็วเฉพาะตอนมีสัตว์บนจอ
   s.amp+=((b===null?0:1)-s.amp)*Math.min(1,dt/220); if(b!==null) s.beat=b;
-  s.slow+=((dt>24?1:0)-s.slow)*.03; 
+  s.slow+=((dt>24?1:0)-s.slow)*.03;
   if(s.slow>.6){ s.slow=0; if(s.cap>1.4){ s.cap=1.4; sceneLayout(true); } else s.half=true; }   // เครื่องช้า: ลดความละเอียดก่อน แล้วค่อยวาดเฟรมเว้นเฟรม
   s.skip=s.half&&!s.skip; if(!s.skip) sceneDraw(b===null?s.beat:b);
-  s.raf=requestAnimationFrame(sceneTick);
+  sceneKick();
 }
 function sceneKick(){ if(!SCENE.raf&&SCENE.img&&!reduced()) SCENE.raf=requestAnimationFrame(sceneTick); }
 (function(){ const im=new Image(); im.onload=()=>{ SCENE.img=im; sceneLayout(true); sceneKick(); }; im.src="map/scenery.webp";
