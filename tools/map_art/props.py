@@ -14,13 +14,15 @@ from sprites import cut_key
 
 PX = 8                  # พิกเซลในแผ่นรวมต่อ 1 หน่วยกระดาน
 SHEET = 190             # ความกว้างแผ่นรวม หน่วยกระดาน
+ROWS = [0, 250, 512, 760, 1024]          # แนวแบ่งแถวของแผ่นที่มี 4 ชนิด
 # scale: พิกเซลต้นฉบับต่อ 1 หน่วย · feet: จุดยืนของแต่ละเฟรม · line: ความหนาเส้นขอบล่างที่ลบออก (0 = ไม่ลบ)
+# at: ภาพที่มี 4 ชนิดในแผ่นเดียว บอกช่องแรก (คอลัมน์, แถว) ของชนิดนั้น
 # use: เฟรมที่ใช้ · tone: ปรับสีสะท้อนแสงให้เข้ากับแผนที่ (สีเดิม, สีใหม่)
 KINDS = {
-    "pine": dict(scale=22.5, line=13, feet=[(400, 450), (1126, 450), (400, 952), (1126, 952)],
-                 tone=[((20, 115, 22), (48, 118, 74)), ((130, 255, 95), (118, 196, 112))]),
-    "palm": dict(scale=21, line=11, feet=[(436, 468), (1107, 468), (438, 959), (1050, 959)],
-                 tone=[((68, 253, 10), (92, 190, 84))]),
+    "tree": dict(src="trees-mount", at=(0, 0), scale=12.2, line=0, feet=[(193, 225), (559, 225), (193, 477), (556, 477)]),
+    "pine": dict(src="trees-mount", at=(2, 0), scale=10.8, line=0, feet=[(961, 232), (1346, 232), (961, 488), (1345, 488)]),
+    "palm": dict(src="trees-mount", at=(0, 2), scale=10.4, line=0, feet=[(217, 749), (553, 749), (217, 995), (526, 995)]),
+    "mount": dict(src="trees-mount", at=(2, 2), scale=7.6, line=0, feet=[(955, 724), (1338, 724), (955, 974), (1340, 974)]),
     "beach": dict(scale=17.5, line=9, feet=[(408, 471), (1104, 471), (408, 977), (1104, 977)]),
     "durian": dict(scale=17.5, line=0, flat=True, use=[0, 3], feet=[(437, 460), (0, 0), (0, 0), (1047, 955)],
                    tone=[((203, 245, 0), (190, 208, 62)), ((15, 222, 65), (70, 170, 90))]),
@@ -74,9 +76,13 @@ def main():
             retone(im, k["tone"])
         parts = []
         for n in range(4):
-            top, left = n // 2 * 512, n % 2 * 768
+            if "at" in k:
+                col, row = k["at"][0] + n % 2, k["at"][1] + n // 2
+                cell = np.s_[ROWS[row]:ROWS[row + 1], col * 384:col * 384 + 384]
+            else:
+                cell = np.s_[n // 2 * 512:n // 2 * 512 + 512, n % 2 * 768:n % 2 * 768 + 768]
             f = np.zeros_like(im)
-            f[top:top + 512, left:left + 768] = im[top:top + 512, left:left + 768]
+            f[cell] = im[cell]
             fx, fy = k["feet"][n]
             if k["line"]:
                 drop_bottom_line(f, k["line"], fy)
@@ -96,9 +102,21 @@ def main():
             ys, xs = np.nonzero(body)
             print("train", xs.min(), xs.max(), ys.min() + 512, ys.max() + 512)
             parts = [parts[0], ("train", train, (xs.min() + xs.max()) // 2, 903)]
+        if kind == "mount":             # แยกเมฆออกให้เกมเลื่อนเอง: เฟรมแรกเมฆอยู่ซ้าย เฟรมสุดท้ายเมฆอยู่ขวา ต่อครึ่งที่ไม่มีเมฆเข้าด้วยกัน
+            (_, first, ax, ay), (_, last, bx, by) = parts[0], parts[3]
+            clean = first.copy()
+            clean[:, :ax - 25] = np.roll(last, (ay - by, ax - bx), axis=(0, 1))[:, :ax - 25]
+            over, cx, cy = parts[2][1], 971, 906
+            lab, _ = nd.label(over[..., :3].min(2) > 225)
+            body = nd.binary_dilation(nd.binary_fill_holes(lab == lab[cy, cx]), iterations=6)
+            puff = np.zeros_like(im)
+            puff[body] = over[body]
+            parts = [("mount", clean, ax, ay), ("puff", puff, cx, cy)]
         for n, (name, f, fx, fy) in enumerate(parts):
             if name == kind and n not in k.get("use", range(4)):
                 continue
+            lab, _ = nd.label(f[..., 3] > 8)            # ทิ้งจุดเล็ก ๆ ที่หลงเหลือจากพื้นหลัง
+            f[~np.isin(lab, np.flatnonzero(np.bincount(lab.ravel()) > 60)[1:])] = 0
             ys, xs = np.nonzero(f[..., 3] > 8)
             s = k["scale"]
             # ขอบเขตปัดเป็นหน่วยกระดานเต็ม ตำแหน่งในแผ่นรวมจึงไม่มีเศษ

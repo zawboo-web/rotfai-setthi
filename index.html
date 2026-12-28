@@ -4583,14 +4583,15 @@ const BEATS={main:"051b1s1r1s1q1r1j1p211t1r1s1r1r1s1s1s1r1s1q1s1r1q1s1s1r1s1q1t1
   ending:"0c302f2e292d2f2l262e2a1z292b252n2c2l2s2d2x2a2e2p2o2h2d2229292e2b2b2d2b2c2c2d2c2b2d2c2b2d2a2e2b2d2c2c2c2b2d2b2g292a2e2c2h292b2b2c2c2b2d2a2e2c2a2c2d2b2d2d292c2a2l2o2d2c2e2a2d2b2c2d2c2b2d2c2c2d2b2d2d2b2c2d2b2c2d2b2d2c2c2e2d292c2d2e2a2d2b2c2c2c2d2a2e2c2d2b2d2c2b2d2a2d2d2c2c2d2c2c2c2c2c2c2d2b2d2e2a2d2c2g232t2o2f2a2c2b2b2e2c2d2c2d2a2d2c2c2c2e2a2e2b2c2d2d2b2e2b2d2c2d2a2d2c2d2c2d2b2c2d2c2j2a2g2d2d2e2f2e2e2e2e2f2f2f2f2g2h2m2g2g2l2n2i2n2l2j27272i2p2p2b262j2d272d282c2b2d2g2j"};
 for(const k in BEATS){ let t=0; BEATS[k]=BEATS[k].match(/../g).map(v=>(t+=parseInt(v,36))/100); }
 // ท่าเต้นของแต่ละชนิด: [ยืดหด, โยกซ้ายขวา] · วัด เจดีย์ พระพุทธรูป และภูเขาอยู่นิ่ง
-const MOVES={pine:[.07,.03],tree:[.12,.08],palm:[.06,.04],bush:[.18,0],hill:[.13,0],hillS:[.17,0],karst:[.05,0],rock:[.08,0],rice:[0,.14],hut:[.1,0],
+const MOVES={pine:[.07,.03],tree:[.05,.04],palm:[.06,.04],bush:[.18,0],hill:[.13,0],hillS:[.17,0],karst:[.05,0],rock:[.08,0],rice:[0,.14],hut:[.1,0],
   bowl:[.14,.06],mask:[.12,.09],naga:[.1,.07],dino:[.11,.05],elephant:[.12,.04],candle:[.07,.05],durian:[.12,.03],beach:[.05,.02]};
 // ของที่มีภาพ 4 เฟรมใน map/props.js: เลือกเฟรมจากจังหวะ b (null = ไม่มีเพลง) เวลา t วินาที และลำดับ i ให้เพื่อนบ้านไม่ขยับพร้อมกันหมด
 const twinkle=(t,i)=>{ const n=Math.floor(t*4+i*7)%22; return n<3?n+1:0; };        // วัดกับเจดีย์อยู่นิ่ง มีแค่ประกายวิบวับเป็นพัก ๆ
 const FRAME={pine:(b,t,i)=>b===null?0:[1,2,3,2][(Math.floor(b*2)+i%2*2+8)%4], palm:(b,t,i)=>b===null?0:[1,2,3,2][(Math.floor(b)+i%2*2+8)%4],
+  tree:(b,t,i)=>b===null?0:[1,2,1,3][(Math.floor(b*2)+i%2*2+8)%4], mount:()=>0,
   beach:b=>b===null?0:(Math.floor(b)+4)%4, durian:b=>b!==null&&(Math.floor(b)+16)%16>=12?1:0, white:(b,t,i)=>twinkle(t,i), bigchedi:(b,t,i)=>twinkle(t,i),
   boat:(b,t,i)=>Math.floor(t*3.2+i)%4, bridge:()=>0};
-const ALIVE={white:1,bigchedi:1,boat:1,bridge:1};        // ขยับแม้ไม่มีเพลง
+const ALIVE={mount:1,white:1,bigchedi:1,boat:1,bridge:1};        // ขยับแม้ไม่มีเพลง
 const BOAT=(t,i)=>{ const w=t*.16+i*1.7, c=Math.cos(w)*5; return [Math.sin(w)*13, Math.max(-1,Math.min(1,c))]; };      // แล่นไปกลับ ค่อย ๆ กลับลำตอนสุดทาง
 // สัตว์แต่ละตัวจำท่าของตัวเองไว้ (ดู map/animals.js) มีท่าอื่นนอกจากเต้น จึงขยับได้แม้ปิดเพลง
 const HERD={};
@@ -4641,6 +4642,8 @@ function sceneDraw(b){
       put(o.p[FRAME[o.n](still?null:b,still?1.5:T,o.i)],0);
       // รถไฟข้ามสะพานทุก 14 วินาที โผล่และหายไปที่ปลายสะพาน
       if(o.n==="bridge"&&!still){ const v=T%14/6; if(v<1){ g.save(); g.beginPath(); g.rect(-18.6*u,-15*u,37.2*u,15*u); g.clip(); put(SCENEPROPS.k.train[0],-24+48*v); g.restore(); } }
+      // เมฆก้อนเล็กลอยผ่านหน้าภูเขา จางเข้าและจางออก
+      if(o.n==="mount"&&!still){ const v=(T/15+o.i*.37)%1; g.globalAlpha=Math.min(1,v*6,(1-v)*6); g.translate(0,(-9-Math.sin(v*9)*.6)*u); put(SCENEPROPS.k.puff[0],-21+42*v); g.globalAlpha=1; }
       continue;
     }
     g.drawImage(s.sheet,ax*u,ay*u,w*u,h*u,bx*u,by*u,w*u,h*u);
