@@ -105,18 +105,22 @@ const draw=()=>{
   const wave=(x,y)=>`<path d="${[0,1,2].map(j=>[0,1,2,3].map(i=>`M${x+i*9+j%2*4} ${y+j*6}q2.2 3 4.5 0q2.2 3 4.5 0`).join("")).join("")}" fill="none" stroke="#A9CBE3" stroke-width="1"/>`;
   const boat=(x,y,s=1)=>`<g transform="translate(${x},${y})scale(${s})" stroke="${K}" stroke-width="1" stroke-linejoin="round"><path d="M-14-5Q-8 0 10-1Q14-3 17-9L13-6H-10Z" fill="#B5763F"/><path d="M-5-5V-10H5V-5" fill="#F3E2B5"/><path d="M-7-10H7L5-12.5H-5Z" fill="#D9463A"/><path d="M16-9l1 5M15-8.6l0 4" stroke="#E8C52E"/></g>`;
   const bird=(x,y,s=1)=>`<path transform="translate(${x},${y})scale(${s})" d="M-9-4Q-4-5 0 0Q4-6 10-5Q5-2 1 4Q-2 2-9-4Z" fill="#fff" stroke="${K}" stroke-width="1"/>`;
+  // เพื่อนบ้าน: สีเรียบสีเดียว ไม่มีรายละเอียด เส้นขอบสีเดียวกันปิดร่องตามพรมแดน
+  const NB="#C6C3A0", nb=ringsOf(LAND.nb).filter(q=>area(q)>90).map(q=>octo(q,area(q)>2000?5:3)), nbP=new Path2D(nb.map(D).join(""));
+  const wet=(x,y,a,b)=>[[0,0],[-a,0],[a,0],[0,-b],[0,b],[-a,b],[a,b],[a,-b],[-a,-b]].every(([i,j])=>!inP(nbP,x+i,y+j)&&!inP(mainP,x+i,y+j));
   put.sort((a,b)=>a.y-b.y);
   const w=VH*9/16,x0=VX+VW/2-w/2;
   const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${VY} ${w} ${VH}"><rect x="${x0-20}" y="${VY-20}" width="${w+40}" height="${VH+40}" fill="#4F88B8"/>`
-    +wave(560,1010)+wave(420,1230)+wave(90,900)+wave(600,1240)+wave(60,1130)+wave(700,860)+wave(440,850)
+    +`<path d="${nb.map(D).join("")}" fill="${NB}" stroke="${NB}" stroke-width="7" stroke-linejoin="round"/><path d="${LAND.nbLines}" fill="none" stroke="${NB}" stroke-width="22" stroke-linejoin="round"/><clipPath id="nc"><path d="${LAND.nb}"/></clipPath><path d="${D(main)}" clip-path="url(#nc)" fill="none" stroke="${NB}" stroke-width="30"/><path d="${LAND.nb}" clip-path="url(#mc)" fill="none" stroke="${NB}" stroke-width="16"/><clipPath id="mc"><path d="${GEO.thai}"/></clipPath>`
+    +[[440,860],[470,1010],[420,1230],[600,1260],[60,1130],[70,960],[330,930]].filter(([x,y])=>wet(x+18,y+6,26,14)).map(q=>wave(...q)).join("")
     +`<g stroke="${K}" stroke-width="1.1" stroke-linejoin="round">${cliff(lands,DEP)}</g>${top(lands,GR)}`
     +`<clipPath id="rc"><path d="${D(main)}"/></clipPath><g clip-path="url(#rc)">${patch}<path d="${tuft}" stroke="#2E6B47" stroke-width="1.5" opacity=".32" stroke-linecap="round"/></g>`
     +`<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${rivD}" stroke="${K}" stroke-width="5.4"/><path d="${rivD}" stroke="#5FA3D0" stroke-width="3.6"/></g>`
     +`<g stroke="${K}" stroke-width="1.1" stroke-linejoin="round">${cliff(isles,8)}</g>${top(isles,LT)}`
     +`<g stroke="${K}" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">${put.map(o=>`<g transform="translate(${o.x},${o.y})scale(${o.s.toFixed(2)})">${ART[o.k]()}</g>`).join("")}</g>`
-    +boat(470,960)+boat(90,1240,.9)+boat(640,1110,1.1)+boat(330,1060,.8)
-    +bird(560,900)+bird(590,915,.7)+bird(70,1020)+bird(420,1120,.8)
-    +[[70,560,1],[110,700,.8],[60,820,1.1],[640,100,1.1],[560,170,.8],[730,190,.9],[770,700,1],[660,800,1.1],[740,980,1.2],[520,1180,.9],[590,1330,1.1],[780,1240,.8],[110,1010,.8],[60,1420,1],[560,1450,.8],[60,60,.9],[470,60,.7]].map(c=>cloud(...c)).join("")+`</svg>`;
+    +[[470,950,1],[90,1240,.9],[560,1130,1.1],[330,1060,.8]].filter(([x,y])=>wet(x,y-6,22,14)).map(q=>boat(...q)).join("")
+    +[[500,900,1],[528,914,.7],[70,1020,1],[420,1120,.8]].filter(([x,y])=>wet(x,y,14,10)).map(q=>bird(...q)).join("")
+    +[[70,620,1],[600,1130,.8],[250,1180,.8],[400,1330,.9],[270,1010,.7],[110,700,.8],[60,820,1.1],[640,100,1.1],[560,170,.8],[730,190,.9],[770,700,1],[660,800,1.1],[740,980,1.2],[520,1180,.9],[590,1330,1.1],[780,1240,.8],[110,1010,.8],[60,1420,1],[560,1450,.8],[60,60,.9],[470,60,.7]].filter(([x,y,z])=>wet(x,y+6,16*z,14*z)).map(c=>cloud(...c)).join("")+`</svg>`;
   return {s,miss,n:put.length};
 };
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1152,height:2048},deviceScaleFactor:2});
