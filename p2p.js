@@ -264,7 +264,7 @@ async function joinRoom(code){
   enterRoom(code);
 }
 // ภาพการ์ด: อ่านจากโฟลเดอร์ cards/ ใน repo (เช่น cards/P01.webp)
-function gcArt(id){ return `<img src="cards/${id}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;gc-ph&quot;>${T("ภาพ")} ${id}</span>'">`; }
+function gcArt(id){ return `<img src="cards/${id}.webp" alt="" loading="lazy" onerror="this.outerHTML=gcBlank('${id}')">`; }
 async function initArt(){}
 async function manageArt(){
   await info(T("ภาพการ์ด"),`<p>${T("เวอร์ชันนี้อ่านภาพจากโฟลเดอร์ <b>cards</b> ใน GitHub repo ของเกม")}</p>`);

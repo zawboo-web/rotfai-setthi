@@ -45,7 +45,7 @@ const draw=()=>{
   for(const [k,[x,y]] of Object.entries(GEO.labels)){const w=k==="ne"?66:36;g.fillRect(x-w,y-12,w*2,16);} g.fillRect(NODES.f2.x,NODES.f2.y-5,62,9);
   const riv=ringsOf(LAND.big+LAND.small).map(q=>{const s=dp(q,7).map(p=>p.map(Math.round)),o=[];s.forEach((a,i)=>{o.push(a);const b=s[i+1];if(!b)return;const dx=b[0]-a[0],dy=b[1]-a[1],m=Math.min(Math.abs(dx),Math.abs(dy));if(m>1&&Math.abs(Math.abs(dx)-Math.abs(dy))>1)o.push([a[0]+Math.sign(dx)*m,a[1]+Math.sign(dy)*m]);});return o;});
   const edgeD=p=>Math.min(...main.map((a,i)=>seg(p,a,main[(i+1)%main.length])));
-  const rivD=riv.map(q=>{let o="",on=false;q.forEach((p,i)=>{const ok=inP(mainP,...p)&&(edgeD(p)>13||p[1]>655&&p[1]<740&&p[0]>240&&p[0]<390);o+=ok?(on?"L":"M")+p.join(" "):"";on=ok;});return o;}).join("");
+  const rivD=riv.map(q=>{let o="",on=false;q.forEach((p,i)=>{const ok=inP(mainP,...p)&&(edgeD(p)>13||p[1]>747&&p[1]<885&&p[0]>243&&p[0]<482);o+=ok?(on?"L":"M")+p.join(" "):"";on=ok;});return o;}).join("");
   g.lineWidth=7;g.lineJoin="round";g.stroke(new Path2D(rivD));
   const px=g.getImageData(0,0,VW,VH).data,I=new Uint32Array((VW+1)*(VH+1));for(let y=0;y<VH;y++){let s=0;for(let x=0;x<VW;x++){s+=px[(y*VW+x)*4]<128?1:0;I[(y+1)*(VW+1)+x+1]=I[y*(VW+1)+x+1]+s;}}
   const bad=(a,b,c,d)=>{a=Math.round(a-VX);b=Math.round(b-VY);c=Math.round(c-VX);d=Math.round(d-VY);if(a<0||b<0||c>=VW||d>=VH)return true;const W=VW+1;return I[d*W+c]-I[b*W+c]-I[d*W+a]+I[b*W+a]>0;};
@@ -95,14 +95,14 @@ const draw=()=>{
   for(const [id,k] of Object.entries(LMK)){const n=NODES[id];let ok=false;for(const s of [1.35,1.15,1,.85,.72,.62]){for(let d=16;d<=(s<.8?90:62)&&!ok;d+=2)for(let a=0;a<36&&!ok;a++){const x=n.x+d*Math.cos(a*Math.PI/18),y=n.y+d*Math.sin(a*Math.PI/18)+12*s;if(free(x,y,31*s,29*s,2)){add(k,x,y,31*s,29*s,s);ok=true;}}if(ok)break;}if(!ok)miss.push(id);}
   const reg={};for(const k in GEO.regions)reg[k]=new Path2D(GEO.regions[k]);const at=(x,y)=>["s","w","e","ne","n"].find(k=>reg[k]&&inP(reg[k],x,y))||"c";
   const SZ={pine:[11,20],tree:[8,15],bush:[9,6],hill:[21,16],hillS:[13,10],mount:[31,23],rock:[16,10],karst:[18,25],palm:[15,19],rice:[17,8],hut:[14,12]};
-  const sow=(k,n,where,gap,near)=>{let c=0;const [w,h]=SZ[k];for(let i=0;i<14000&&c<n;i++){const x=VX+rnd()*VW,y=VY+rnd()*VH;if(!inP(mainP,x,y)||!where.includes(at(x,y))||k==="karst"&&y>1330)continue;const s=R(.9,1.15);if(!free(x,y,w*s,h*s,gap))continue;add(k,x,y,w*s,h*s,s);c++;
+  const sow=(k,n,where,gap,near)=>{let c=0;const [w,h]=SZ[k];for(let i=0;i<14000&&c<n;i++){const x=VX+rnd()*VW,y=VY+rnd()*VH;if(!inP(mainP,x,y)||!where.includes(at(x,y))||k==="karst"&&y>1509)continue;const s=R(.9,1.15);if(!free(x,y,w*s,h*s,gap))continue;add(k,x,y,w*s,h*s,s);c++;
     for(let j=0;j<(near||0);j++){const X=x+R(-26,26),Y=y+R(-16,16),t=R(.88,1.1);if(inP(mainP,X,Y)&&free(X,Y,w*t,h*t,gap)){add(k,X,Y,w*t,h*t,t);}}}};
   sow("mount",9,["n","w"],2);sow("hill",22,["n","w","e"],1,3);sow("karst",16,["s"],1,2);sow("hill",7,["ne","s"],1,2);sow("rice",22,["c","ne"],1.5,3);sow("hut",14,["n","c","ne","s"],2);
   sow("pine",60,["n","w","ne"],.6,5);sow("palm",40,["s","e"],.6,3);sow("tree",80,["n","w","c","e","ne","s"],.6,5);sow("hillS",26,["n","w","ne","e","s"],.8,1);sow("rock",14,["n","w","ne"],1);sow("bush",90,["n","w","c","e","ne","s"],.8,2);
   // ---------- ผืนสีบนแผ่นดิน ----------
   const blob=(x,y,a,b,f)=>{const q=[];for(let i=0;i<11;i++){const t=i/11*6.283,s=R(.78,1.15);q.push([x+a*s*Math.cos(t),y+b*s*Math.sin(t)]);}return `<path d="${D(octo(q.map(v=>v.map(Math.round)),3))}" fill="${f}" stroke="${f}" stroke-width="9" stroke-linejoin="round"/>`;};
   const OL="#A9A46C",GR="#5BA871",LT="#8CBF6B";
-  const patch=blob(560,450,190,120,OL)+blob(700,560,110,70,OL)+blob(480,520,70,50,GR)+blob(620,370,60,34,GR)+blob(330,560,75,110,LT)+blob(330,700,70,70,LT)+blob(210,440,46,60,OL)+blob(420,640,60,40,LT)+blob(250,150,60,36,LT)+blob(170,820,30,50,OL)+blob(190,1210,50,60,LT)+blob(330,1380,50,34,OL)+blob(480,770,40,30,LT);
+  const patch=blob(696,450,190,120,OL)+blob(836,594,110,70,OL)+blob(616,530,70,50,GR)+blob(756,370,60,34,GR)+blob(386,594,75,110,LT)+blob(386,821,70,70,LT)+blob(210,440,46,60,OL)+blob(531,723,60,40,LT)+blob(258,150,60,36,LT)+blob(170,1000,30,50,OL)+blob(190,1390,50,60,LT)+blob(386,1560,50,34,OL)+blob(616,934,40,30,LT);
   let tuft="";for(let i=0;i<1500;i++){const x=VX+rnd()*VW,y=VY+rnd()*VH;if(!inP(mainP,x,y)||bad(x-4,y-3,x+4,y+3)||put.some(o=>Math.abs(o.x-x)<o.w/2+3&&y<o.y+3&&y>o.y-o.h-2))continue;tuft+=`M${x.toFixed(0)} ${y.toFixed(0)}l2-1.6`;}
   // ---------- ทะเล เมฆ เรือ นก ----------
   ART.cloud=()=>`<g stroke="none"><ellipse cy="22" rx="13" ry="2" fill="#20496E" opacity=".35"/><path d="M-15 6Q-20 6-20 1T-14-4Q-13-12-5-12Q1-17 7-11Q14-11 14-4Q20-4 20 1T15 6Z" fill="#fff"/><path d="M-15 6Q-20 6-20 1Q-18 3-14 3H15Q19 3 20 1Q20 6 15 6Z" fill="#E6EEF3"/></g>`;
@@ -115,12 +115,12 @@ const draw=()=>{
   const float=(k,l,w,h,dy)=>l.filter(([x,y,z=1])=>wet(x,y+dy,w*z,h*z)).map(([x,y,z=1])=>({k,x,y,s:z}));
   put.sort((a,b)=>a.y-b.y);
   const items=put.flatMap(o=>o.k==="turbine"?[o,{k:"blade",x:o.x,y:+(o.y-22*o.s).toFixed(1),s:o.s}]:[o]).concat(
-    float("boat",[[470,950],[90,1240,.9],[560,1130,1.1],[330,1060,.8]],22,14,-6),
-    float("bird",[[500,900],[528,914,.7],[70,1020],[420,1120,.8]],14,10,0),
-    float("cloud",[[70,620],[600,1130,.8],[250,1180,.8],[400,1330,.9],[270,1010,.7],[110,700,.8],[60,820,1.1],[740,980,1.2],[520,1180,.9],[590,1330,1.1],[780,1240,.8],[110,1010,.8],[60,1420],[560,1450,.8]],16,14,6));
+    float("boat",[[605,1130],[90,1420,.9],[696,1310,1.1],[386,1240,.8]],22,14,-6),
+    float("bird",[[636,1080],[664,1094,.7],[70,1200],[531,1300,.8]],14,10,0),
+    float("cloud",[[70,691],[736,1310,.8],[258,1360,.8],[499,1510,.9],[288,1190,.7],[110,821,.8],[60,1000,1.1],[876,1160,1.2],[656,1360,.9],[726,1510,1.1],[916,1420,.8],[110,1190,.8],[60,1600],[696,1630,.8]],16,14,6));
   const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VX} ${VY} ${VW} ${VH}"><rect x="${VX-20}" y="${VY-20}" width="${VW+40}" height="${VH+40}" fill="#4F88B8"/>`
-    +`<path d="${nb.map(D).join("")}" fill="${NB}" stroke="${NB}" stroke-width="7" stroke-linejoin="round"/><path d="${LAND.nbLines}" fill="none" stroke="${NB}" stroke-width="22" stroke-linejoin="round"/><clipPath id="nc"><path d="${LAND.nb}"/></clipPath><path d="${D(main)}" clip-path="url(#nc)" fill="none" stroke="${NB}" stroke-width="30"/><path d="${LAND.nb}" clip-path="url(#mc)" fill="none" stroke="${NB}" stroke-width="16"/><clipPath id="mc"><path d="${GEO.thai}"/></clipPath>`
-    +[[440,860],[470,1010],[420,1230],[600,1260],[60,1130],[70,960],[330,930]].filter(([x,y])=>wet(x+18,y+6,26,14)).map(q=>wave(...q)).join("")
+    +`<path d="${nb.map(D).join("")}" fill="${NB}" stroke="${NB}" stroke-width="14" stroke-linejoin="round"/><path d="${LAND.nbLines}" fill="none" stroke="${NB}" stroke-width="36" stroke-linejoin="round"/><path d="M505 262H612V338H505ZM126 655H142V680H126Z" fill="${NB}"/><clipPath id="nc"><path d="${LAND.nb}"/></clipPath><path d="${D(main)}" clip-path="url(#nc)" fill="none" stroke="${NB}" stroke-width="30"/><path d="${LAND.nb}" clip-path="url(#mc)" fill="none" stroke="${NB}" stroke-width="16"/><clipPath id="mc"><path d="${GEO.thai}"/></clipPath>`
+    +[[563,1040],[605,1190],[531,1410],[736,1440],[60,1310],[70,1140],[386,1110]].filter(([x,y])=>wet(x+18,y+6,26,14)).map(q=>wave(...q)).join("")
     +`<g stroke="${K}" stroke-width=".65" stroke-linejoin="round">${cliff(lands,DEP)}</g>${top(lands,GR)}`
     +`<clipPath id="rc"><path d="${D(main)}"/></clipPath><g clip-path="url(#rc)">${patch}<path d="${tuft}" stroke="#2E6B47" stroke-width="1.5" opacity=".32" stroke-linecap="round"/></g>`
     +`<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${rivD}" stroke="${K}" stroke-width="4.6"/><path d="${rivD}" stroke="#5FA3D0" stroke-width="3.6"/></g>`
