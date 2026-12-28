@@ -4621,7 +4621,6 @@ function sceneDraw(b){
     if(m){ const v=o.a?o.a.dance:1; sy=1-m[0]*sq*v; k=-m[1]*sway*v; }
     else if(o.n==="cloud") dx=2.2*u*sway*(o.i%2?1:-1);
     else if(o.n==="boat"){ r=.09*sway; dy=-1.2*u*sq; }
-    else if(o.n==="bird"){ const w=performance.now()/2600+o.x, v=Math.max(0,Math.min(1,.5+1.5*Math.sin(w))); sy=1-.35*sq*v; dx=5*u*Math.sin(w*.4)*A; dy=(1.5*sq*v+1.6*(1-v))*u*A; }   // กระพือเป็นช่วง ๆ สลับกับร่อน
     else if(o.n==="blade") r=b===null?0:(Math.floor(b)+f*f*(3-2*f))*Math.PI/6;
     const sx=(1+(1-sy)*.6)*z, c=Math.cos(r), n=Math.sin(r); sy*=z;
     g.setTransform(sx*c,sx*n,k*sy-n*sy,c*sy,o.x+dx,o.y+dy);
@@ -4632,7 +4631,7 @@ function sceneDraw(b){
 function sceneTick(t){
   const s=SCENE,b=reduced()?null:beatNow(),dt=Math.min(100,t-s.last||16); s.last=t; s.raf=0;
   const live=s.live&&!MUS.mini&&!reduced(), quiet=b===null&&s.amp<.02;
-  if(live) for(const o of s.vis) if(o.a) ANIMALS.step(o.a,dt/1000,b!==null);
+  if(live) for(const o of s.vis) if(o.a) ANIMALS.step(o.a,dt/1000,b);
   if(quiet){ s.amp=0; s.skip=live&&!s.skip; if(!s.skip) sceneDraw(null); if(live) sceneKick(); return; }   // เพลงหยุด: วาดต่อครึ่งความเร็วเฉพาะตอนมีสัตว์บนจอ
   s.amp+=((b===null?0:1)-s.amp)*Math.min(1,dt/220); if(b!==null) s.beat=b;
   s.slow+=((dt>24?1:0)-s.slow)*.03;
