@@ -4,7 +4,7 @@ const ANIMALS=(()=>{
   const INK="#1C2B25", LW=.45;
   // ท่า: h หัว[x,y] c จุดดัดคอ[x,y] r เอียงหัว f หันหน้า(1 ขวา -1 ซ้าย) t ปลายงวงเทียบหัว lie หมอบ lid หลับตา m อ้าปาก
   const POSES={
-    elephant:{stand:{h:[9,-14],t:[5.6,12]},graze:{h:[10,-12.4],r:.12,t:[8,11.4]},look:{h:[6,-14.6],f:-1,t:[5,11]},yawn:{h:[9,-14.6],r:-.3,t:[9,-6],m:1,lid:1},rest:{h:[9.4,-10],t:[7,8.6],lie:1},sleep:{h:[10.4,-6.2],r:.12,t:[8.6,4],lie:1,lid:1}},
+    elephant:{stand:{h:[6.2,-11.6],t:[10.4,.4],c:[9.2,8.6]},graze:{h:[7,-10],r:.14,t:[8.6,7.4],c:[8.6,2.4]},look:{h:[2,-12],f:-1,t:[10.4,.4],c:[9.2,8.6]},yawn:{h:[6,-12.2],r:-.26,t:[9.4,-6],c:[10.4,3],m:1,lid:1},rest:{h:[6.2,-8.6],t:[10,2],c:[9,8.4],lie:1},sleep:{h:[7.4,-6.6],r:.1,t:[11,5],c:[6.6,7],lie:1,lid:1}},
     dino:{stand:{h:[12.5,-24],c:[6.5,-17]},graze:{h:[15.5,-3],c:[13.5,-15],r:.35},look:{h:[1,-23.4],c:[8.5,-19],f:-1},yawn:{h:[11,-24.6],c:[6.5,-17],r:-.45,m:1,lid:1},rest:{h:[12.5,-15.5],c:[8.5,-9],lie:1},sleep:{h:[16.5,-2.2],c:[11.5,-9],lie:1,lid:1}},
     naga:{stand:{h:[8.5,-20],c:[-2.5,-16]},graze:{h:[14,-3.4],c:[6,-17],r:.3},look:{h:[-5,-19.4],c:[5.5,-15],f:-1},yawn:{h:[7.5,-20.6],c:[-2.5,-15],r:-.4,m:1,lid:1},rest:{h:[8.5,-9.6],c:[1,-11]},sleep:{h:[10,-2.6],c:[5.5,-7.6],lid:1}}
   };
@@ -21,7 +21,7 @@ const ANIMALS=(()=>{
     if(a.left<=0){ const o=NEXT[a.act].split(" "); set(a,o[Math.floor(Math.random()*o.length)]); }
     const act=a.act==="dance"?"stand":a.act, q={...POSES[a.kind][act]};
     if(a.act==="look"&&Math.floor(a.since/1.5)%2) q.f=1,q.h=POSES[a.kind].stand.h,q.c=POSES[a.kind].stand.c;      // หันไปแล้วหันกลับ
-    if(a.act==="graze"){ const w=a.t*2.1; if(a.kind==="elephant"){ if(Math.sin(w*.8)>.25) q.t=[3.2,4.6],q.m=.5; } else q.h=[q.h[0]+Math.sin(w*.5)*1.2,q.h[1]-Math.max(0,Math.sin(w*2.6))*.7],q.m=.35*Math.max(0,Math.sin(w*2.6)); }
+    if(a.act==="graze"){ const w=a.t*2.1; if(a.kind==="elephant"){ if(Math.sin(w*.8)>.25) q.t=[4,4.6],q.c=[11,8],q.m=.5; } else q.h=[q.h[0]+Math.sin(w*.5)*1.2,q.h[1]-Math.max(0,Math.sin(w*2.6))*.7],q.m=.35*Math.max(0,Math.sin(w*2.6)); }
     if(a.act==="yawn"){ const y=Math.sin(Math.PI*Math.min(1,a.since/2.2)); q.m=y; q.lid=y>.35?1:0; }
     const slow=a.act==="sleep"||a.act==="rest"||a.act==="graze"?2.6:4.5, k=1-Math.exp(-dt*slow), p=a.p;
     for(const n of ["h","c","t"]) p[n]=[lerp(p[n][0],q[n][0],k),lerp(p[n][1],q[n][1],k)];
@@ -41,18 +41,26 @@ const ANIMALS=(()=>{
     const eye=(x,y)=>{ g.strokeStyle=g.fillStyle=ink; g.beginPath(); if(lid>.5){ g.lineWidth=.55; g.arc(x,y-.3,.95,.25,Math.PI-.25); g.stroke(); } else { g.arc(x,y,.85,0,7); g.fill(); } };
     const thin=d=>{ g.lineWidth=.45; g.strokeStyle=ink; g.stroke(P(d)); };
     const head=(fn)=>{ g.save(); g.translate(p.h[0],p.h[1]); g.scale(Math.abs(p.f)<.18?(p.f<0?-.18:.18):p.f,1); g.rotate(p.r); fn(); g.restore(); };
-    if(a.act==="graze"&&a.kind!=="naga"){ g.lineWidth=.8; g.strokeStyle=C("#2E6B47"); const x=a.kind==="dino"?20.4:18.4; g.stroke(P(`M${x-2} 0l-1-2.4M${x-.6} 0v-3M${x+.8} 0l1-2.4`)); }
+    if(a.act==="graze"&&a.kind!=="naga"){ g.lineWidth=.8; g.strokeStyle=C("#2E6B47"); const x=a.kind==="dino"?20.4:19.6; g.stroke(P(`M${x-2} 0l-1-2.4M${x-.6} 0v-3M${x+.8} 0l1-2.4`)); }
+    // ตากลมโตมีประกาย แก้มชมพู
+    const big=(x,y,w=1.35,h=1.75)=>{ if(lid>.5){ g.lineWidth=.7; g.strokeStyle=ink; g.beginPath(); g.arc(x,y-.6,w*1.05,.2,Math.PI-.2); g.stroke(); return; } g.fillStyle=ink; g.beginPath(); g.ellipse(x,y,w,h,0,0,7); g.fill(); g.fillStyle=C("#FFFFFF"); g.beginPath(); g.arc(x+w*.32,y-h*.38,w*.42,0,7); g.fill(); };
+    const dot=(x,y,rx,ry,c,al=1)=>{ g.globalAlpha=al; g.fillStyle=C(c); g.beginPath(); g.ellipse(x,y,rx,ry,0,0,7); g.fill(); g.globalAlpha=1; };
+    const el=(x,y,rx,ry,ro=0)=>{ const d=new Path2D(); d.ellipse(x,y,rx,ry,ro,0,7); return d; };
+    const toes=(x,w)=>{ g.fillStyle=C("#FFF7EC"); for(const o of [-w*.24,w*.24]){ g.beginPath(); g.arc(x+o,0,w*.2,Math.PI,0); g.fill(); } };
     if(a.kind==="elephant"){
-      const y=p.lie*4.8, skin="#A3ADB3", dark="#8A959C";
-      g.lineWidth=.9; g.strokeStyle=ink; g.stroke(P(`M-12 ${-11+y}Q-14.6 ${-9+y} ${-14.2+Math.sin(t*2.3)*1.1} ${-5.4+y*.9}`));
-      for(const x of [-6.2,2.6]) leg(x,-6+y,3,dark); for(const x of [-9.4,6]) leg(x,-6+y,3,skin);
-      join([shape(P(`M-12.4 ${-6+y}Q-13 ${-15.4-br+y} -4 ${-15.6-br+y}H3Q9 ${-15-br+y} 8.4 ${-6+y}Q-2 ${-4.2+y} -12.4 ${-6+y}Z`),skin)]);
-      g.fillStyle=C("#D9463A"); const cloth=P(`M-7.4 ${-15.5-br+y}H2V${-9.6+y}H-7.4Z`); g.fill(cloth); g.lineWidth=LW; g.strokeStyle=ink; g.stroke(cloth); g.strokeStyle=C("#F5C02E"); g.lineWidth=.6; g.stroke(P(`M-6.6 ${-10.7+y}H1.2`));
-      head(()=>{ const [tx,ty]=p.t, tr=P(`M3 1.6Q${5.6+Math.max(0,tx-5)*.4} ${ty*.45+1} ${tx+Math.sin(t*1.7)*.4} ${ty}`);
-        if(p.m>.15) join([shape(P(`M.6 3.4L4 3.8L2.4 ${4.2+p.m*2.4}Z`),"#C9605A")]);
-        join([shape(P("M-4.4 0Q-4.4-5 .6-5Q5-5 5-.6Q5 4 1 4.2Q-4.4 4.4-4.4 0Z"),skin),tube(tr,2.4,skin)]);
-        g.lineWidth=.9; g.strokeStyle=C("#FBFBF4"); g.stroke(P("M2.6 3.2Q4.4 5 6.2 4"));
-        const e=Math.sin(t*3.1)*.5; join([shape(P(`M-1.2-3.4Q${-6.4-e}-4.6 ${-6-e} .6Q-4.6 4.4-1 2Z`),dark)]); eye(2.4,-1.4); });
+      const skin="#F0C9CF", dark="#DDA9B4", pink="#FBE3E2", y=p.lie*2, ear=Math.sin(t*2.7)*.07;
+      g.lineWidth=.9; g.strokeStyle=ink; g.stroke(P(`M-11.4 ${-9+y}q-2.4 .6 ${-2.6+Math.sin(t*2.3)*.8} 3.4`));
+      for(const x of [-5.4,1.6]) leg(x,-4.2+y,3.6,dark); for(const x of [-8.4,-.8]) { leg(x,-4.6+y,4,skin); if(p.lie<.5) toes(x,4); }
+      const body=el(-3.2,-9+y-br*.5,8.8,6.8+br);
+      join([shape(body,skin)]);
+      g.save(); g.clip(body); g.fillStyle=C("#D9463A"); const cl=P(`M-8.6 ${-17+y}H1.4V${-8+y}q-1.25 1.8-2.5 0q-1.25 1.8-2.5 0q-1.25 1.8-2.5 0q-1.25 1.8-2.5 0Z`); g.fill(cl); g.lineWidth=LW; g.strokeStyle=ink; g.stroke(cl); g.lineWidth=.8; g.strokeStyle=C("#F5C02E"); g.stroke(P(`M-8 ${-9.4+y}H.8`)); dot(-3.6,-12.4+y,1.3,1.3,"#F5C02E"); g.restore(); g.lineWidth=LW; g.strokeStyle=ink; g.stroke(body);
+      head(()=>{ const [tx,ty]=p.t,[cx,cy]=p.c, R=6.2, tr=P(`M${R*.62} ${R*.3}Q${cx} ${cy} ${tx+Math.sin(t*1.9)*.4} ${ty}`);
+        if(p.m>.15) join([shape(P(`M${R*.2} ${R*.62}Q${R*.5} ${R*.7} ${R*.66} ${R*.6}Q${R*.55} ${R*.7+p.m*3.4} ${R*.2} ${R*.62}Z`),"#D9677A")]);
+        join([shape(el(0,0,R,R*.93),skin),tube(tr,2.7,skin)]);
+        join([shape(P(`M-2.6 ${-R*.86}Q.6 ${-R*1.02} 3.6 ${-R*.78}L2.4 ${-R*.3}L.8 ${-R*.55}L-.8 ${-R*.32}Z`),"#F5C02E"),shape(P(`M-.8 ${-R*.93}L.6 ${-R*1.5}L2 ${-R*.9}Z`),"#F5C02E")]); dot(.9,-R*.74,.7,.7,"#D9463A");
+        dot(R*.38,R*.36,1.35,.85,"#F08A9A",.75);
+        big(R*.46,-R*.06); if(p.m<.15&&a.act!=="graze"){ g.lineWidth=.6; g.strokeStyle=ink; g.stroke(P(`M${R*.18} ${R*.62}q1 .9 2 .1`)); }
+        g.save(); g.translate(-R*.36,-R*.12); g.rotate(ear); const E=P("M.8-3.2Q-2.6-6.4-6-3.4Q-7.6 1.6-3.4 6.2Q-.4 4.6 .8 2.4Q1.6-.4 .8-3.2Z"); join([shape(E,skin)]); g.scale(.66,.66); g.translate(-1.5,0); g.fillStyle=C(pink); g.fill(E); g.restore(); });
     } else if(a.kind==="dino"){
       const y=p.lie*4.6, skin="#7FB069", dark="#6B9A58", w=Math.sin(t*1.4)*1.2;
       for(const x of [-.6,7]) leg(x,-6+y,2.6,dark);
