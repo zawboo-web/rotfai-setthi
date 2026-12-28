@@ -15,7 +15,7 @@
 :root{
   --bg:#E7ECE4; --surface:#FFFFFF; --surface-2:#F3F6F1; --ink:#17232B; --muted:#5A6A6E; --line:#CBD4CC;
   --rail:#1F4E9C; --accent:#F2B705; --accent-ink:#2B2100; --bus:#9AA29A; --new:#E2711D;
-  --plus:#2F6FDE; --minus:#D94335; --card:#E0A800; --field-n:#DFEBD8; --field-c:#EFEADB; --field-e:#DCEAF0; --sea:#B9DDF2; --hwy:#E3CB93; --field-ne:#F4E4D8; --lbl-ne:#B0705E; --field-s:#DCEFE7; --lbl-s:#3E8C78; --field-w:#E9E3EF; --lbl-e:#4E86A0; --lbl-w:#8670A0;
+  --plus:#2F6FDE; --minus:#D94335; --card:#E0A800; --field-n:#DFEBD8; --field-c:#EFEADB; --field-e:#DCEAF0; --sea:#4F88B8; --night:0; --hwy:#E3CB93; --field-ne:#F4E4D8; --lbl-ne:#B0705E; --field-s:#DCEFE7; --lbl-s:#3E8C78; --field-w:#E9E3EF; --lbl-e:#4E86A0; --lbl-w:#8670A0;
   --shadow:0 10px 30px rgba(20,35,40,.18);
   --font-d:'Mitr','Sukhumvit Set',Thonburi,'Noto Sans Thai','Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;
   --font-b:'IBM Plex Sans Thai','Sukhumvit Set',Thonburi,'Noto Sans Thai','Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;
@@ -23,12 +23,12 @@
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0F171B; --surface:#18232A; --surface-2:#1E2B32; --ink:#E6EDE9; --muted:#97A6A4; --line:#2C3A41;
   --rail:#6F9BEB; --accent:#F2B705; --accent-ink:#2B2100; --bus:#5D6964; --new:#F08A3C;
-  --plus:#4F87EB; --minus:#EA6150; --card:#E0A800; --field-n:#15231A; --field-c:#211E16; --field-e:#13222A; --sea:#1C3A52; --hwy:#5E4E2C; --field-ne:#2A1E19; --lbl-ne:#D9A08E; --field-s:#13261F; --lbl-s:#7CC2AE; --field-w:#1F1A26; --lbl-e:#7FB3CC; --lbl-w:#B19BCB;
+  --plus:#4F87EB; --minus:#EA6150; --card:#E0A800; --field-n:#15231A; --field-c:#211E16; --field-e:#13222A; --sea:#26587A; --night:.5; --hwy:#5E4E2C; --field-ne:#2A1E19; --lbl-ne:#D9A08E; --field-s:#13261F; --lbl-s:#7CC2AE; --field-w:#1F1A26; --lbl-e:#7FB3CC; --lbl-w:#B19BCB;
   --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#0F171B; --surface:#18232A; --surface-2:#1E2B32; --ink:#E6EDE9; --muted:#97A6A4; --line:#2C3A41;
   --rail:#6F9BEB; --accent:#F2B705; --accent-ink:#2B2100; --bus:#5D6964; --new:#F08A3C;
-  --plus:#4F87EB; --minus:#EA6150; --card:#E0A800; --field-n:#15231A; --field-c:#211E16; --field-e:#13222A; --sea:#1C3A52; --hwy:#5E4E2C; --field-ne:#2A1E19; --lbl-ne:#D9A08E; --field-s:#13261F; --lbl-s:#7CC2AE; --field-w:#1F1A26; --lbl-e:#7FB3CC; --lbl-w:#B19BCB;
+  --plus:#4F87EB; --minus:#EA6150; --card:#E0A800; --field-n:#15231A; --field-c:#211E16; --field-e:#13222A; --sea:#26587A; --night:.5; --hwy:#5E4E2C; --field-ne:#2A1E19; --lbl-ne:#D9A08E; --field-s:#13261F; --lbl-s:#7CC2AE; --field-w:#1F1A26; --lbl-e:#7FB3CC; --lbl-w:#B19BCB;
   --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark }
 
 html,body{height:100%;overscroll-behavior:none}
@@ -54,7 +54,7 @@ button:focus-visible,input:focus-visible,[data-node]:focus-visible{outline:3px s
 .stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
 .mapwrap{flex:1;min-height:180px;position:relative}
 .map{position:absolute;inset:0;overflow:auto;border-radius:16px;background:var(--sea);border:1px solid var(--line);overscroll-behavior:contain}
-.map svg{display:block;margin:0 auto}
+.sheet{position:relative;width:max-content;margin:0 auto}.sheet svg{display:block}#land{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#board{position:relative}#scene{position:absolute;left:0;top:0;pointer-events:none}
 .zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:38px;height:38px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:20px;font-weight:600;box-shadow:var(--shadow)}
 .panel{flex:none;max-height:48%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:2px}
@@ -64,26 +64,30 @@ button:focus-visible,input:focus-visible,[data-node]:focus-visible{outline:3px s
 }
 
 /* board svg */
-.stn-ring{fill:var(--surface);stroke:var(--ink);stroke-width:1.3}
-.stn-num{font-family:var(--font-d);font-weight:600;font-size:5px;fill:var(--rail)}
-.stn-name{font-family:var(--font-d);font-weight:500;font-size:6px;fill:var(--ink)}
-.hwy{stroke:var(--hwy);stroke-width:4.6;stroke-linecap:round}.rail{stroke:var(--rail);stroke-width:1.5;stroke-dasharray:1.6 .7}
-.bus{stroke:var(--bus);stroke-width:1.5;stroke-dasharray:2.2 1.2;stroke-linecap:round}
-.road{stroke:#C9A15A;stroke-width:1.9;stroke-linecap:round;opacity:.9}
-.sea{stroke:#3E9BE0;stroke-width:1.6;stroke-dasharray:2.4 1.6;stroke-linecap:round}.lane{stroke:#1D6FB8;stroke-width:1.4;stroke-dasharray:6 3.5;stroke-linecap:round;fill:none;opacity:.8}.lane-ic{font-size:7px}.phrai{font-size:46px;text-align:center;margin:2px 0 6px}
-.fut{stroke:var(--new);stroke-width:2.3;stroke-dasharray:3 2;opacity:.75}
-svg.newrail .fut{stroke-dasharray:none;opacity:1}
+.stn-face{fill:#fff}
+.stn-num{font-family:var(--font-d);font-weight:600;font-size:6px;fill:#17232B}
+.stn-name{font-family:var(--font-d);font-weight:600;font-size:7px;fill:#1C2B25;stroke:#FFF7DC;stroke-width:2.4px;stroke-linejoin:round;paint-order:stroke}
+.reg-name{font-family:var(--font-d);font-weight:600;font-size:11px;text-anchor:middle;fill:#fff;stroke:#1C2B25;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;opacity:.95}
+.sea-name{font-family:var(--font-d);font-weight:500;fill:#D9EAF6;letter-spacing:.6px;opacity:.95}
+.new-name{font-family:var(--font-d);font-weight:600;font-size:5px;fill:#C8361E;stroke:#FFFDF2;stroke-width:1.6px;paint-order:stroke}
+.sq{stroke:#1C2B25;stroke-width:.7}.sq-sym{font-family:var(--font-d);font-size:7px;font-weight:700;text-anchor:middle}
+.night{fill:#071327;opacity:var(--night);pointer-events:none}
+.ways{pointer-events:none}.ways path{fill:none;stroke-linecap:round}
+.pad{fill:#F1E3AE}.ways .way{stroke:#F1E3AE;stroke-width:3.6}.ways .rail-l{stroke:#6B5236;stroke-width:3;stroke-dasharray:1.1 2.6;stroke-linecap:butt}.ways .bus-l{stroke:#C9A95A;stroke-width:.8;stroke-dasharray:3 2.4;stroke-linecap:butt}
+.sea{stroke:#fff;stroke-width:1.7;stroke-dasharray:.1 3.6}.lane{stroke:#fff;stroke-width:1.8;stroke-dasharray:6 4.5;stroke-linecap:round;fill:none;opacity:.85}.phrai{font-size:46px;text-align:center;margin:2px 0 6px}
+.ways .fut{stroke:var(--new);stroke-width:2.8;stroke-dasharray:1.1 2.6;stroke-linecap:butt;opacity:.85}
+.ways .fut-hwy{opacity:.6}
+svg.newrail .ways .fut{stroke-dasharray:none;opacity:1}svg.newrail .fut-hwy{opacity:1}
 svg.newrail .barrier{display:none}
-.reach{fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:1.4;cursor:pointer;animation:pulse 1.1s ease-in-out infinite}
+.reach{fill:#FFD21F;fill-opacity:.3;stroke:#FF9F0A;stroke-width:2;cursor:pointer;animation:pulse 1.1s ease-in-out infinite}
 @keyframes pulse{50%{fill-opacity:.55}}
 .tok{transition:transform .17s ease-out}
 .gtok{transition:transform .9s cubic-bezier(.4,1.4,.5,1);cursor:pointer}
 .gfloat{animation:gfl 2.4s ease-in-out infinite}@keyframes gfl{50%{transform:translateY(-.8px)}}
 .curse-card{border:2px solid #8E5BC9;background:#F3ECFC;color:#2A2238;border-radius:14px;padding:14px;text-align:center;margin:4px 0 10px}.cc-name{font-family:var(--font-d);font-size:22px;font-weight:600;color:#5B2E9A}.cc-eff{font-size:15px;margin-top:4px}.cc-note{font-size:12.5px;color:#6B5E7A;margin-top:8px}
-.tok.active circle.body{stroke-width:1.4}
-.tok .halo{fill:none;stroke-width:1;opacity:.0}
+.tok .halo{fill:none;stroke-width:1.6;opacity:0}
 .tok.active .halo{opacity:.9;animation:halo 1.2s ease-out infinite}
-@keyframes halo{0%{r:3.4;opacity:.9}100%{r:7;opacity:0}}
+@keyframes halo{0%{r:6;opacity:.9}100%{r:13;opacity:0}}
 .destflag{pointer-events:none}
 .stn-hit{fill:transparent;cursor:pointer}.sq-hit{fill:transparent;cursor:pointer}.card-peek{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(10,18,22,.78);padding:16px;cursor:pointer;animation:pkIn .15s ease-out}.card-peek .pk{width:min(340px,100%)}.card-peek .pk-hint{color:#fff;text-align:center;font-size:13px;margin-top:10px;opacity:.85}@keyframes pkIn{from{opacity:0}}button.mini{border:0;font:inherit;font-size:12.5px;cursor:pointer}button.mini:hover{filter:brightness(.95)}.dist{margin:0 0 8px;font-weight:600}.dist-others{margin:-4px 0 10px;font-size:13px;color:var(--muted)}.cat-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 
@@ -110,8 +114,8 @@ svg.newrail .barrier{display:none}
 .die{width:46px;height:46px;border-radius:11px;background:var(--surface);border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:6px}
 .die i{width:8px;height:8px;border-radius:50%;background:var(--ink);place-self:center;visibility:hidden}
 .die i.on{visibility:visible}
-.reach.best{stroke:#FFC21A;stroke-width:2.2;fill-opacity:.4}
-.reach-d{font:700 6px var(--font-b);fill:#fff;stroke:#1d1d1f;stroke-width:1.6px;paint-order:stroke;pointer-events:none}
+.reach.best{stroke:#FF5A1F;stroke-width:2.8;fill-opacity:.4}
+.reach-d{font:700 8px var(--font-b);fill:#fff;stroke:#1d1d1f;stroke-width:1.6px;paint-order:stroke;pointer-events:none}
 .pick.best{box-shadow:0 0 0 2px #FFC21A}
 .picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .pick{min-height:42px;padding:0 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-family:var(--font-d);font-weight:500}
@@ -422,7 +426,7 @@ table.rep th{font-size:12px;color:var(--muted);font-weight:600}
   </header>
   <main class="stage">
     <div class="mapwrap">
-      <div class="map" id="map"><svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 22 400 1050"></svg></div>
+      <div class="map" id="map"><div class="sheet"><svg id="land" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><canvas id="scene" aria-hidden="true"></canvas><svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 22 400 1050"></svg></div></div>
       <div class="zoom"><button id="zin" aria-label="ซูมเข้า">+</button><button id="zout" aria-label="ซูมออก">−</button></div>
     </div>
     <aside class="panel" id="panel"></aside>
@@ -431,6 +435,7 @@ table.rep th{font-size:12px;color:var(--muted);font-weight:600}
 <div id="toasts" aria-live="polite"></div>
 <div class="modal-wrap" id="modalWrap" hidden><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 
+<script src="map/scenery.js"></script>
 <script>
 'use strict';
 // ================= I18N =================
@@ -643,7 +648,7 @@ const QUIZ_TR=[
 ];
 function quizIn(i){ const q=QUIZ[i]; if(LANG==="th"||!QUIZ_TR[i]) return q; const t=QUIZ_TR[i][LI()]; return [q[0],t[0],t[1],t[2],t[3]]; }
 
-Object.assign(TR,{
+Object.assign(TR,{"อ่าวไทย":["Gulf of Thailand","タイ湾"],"ทะเลอันดามัน":["Andaman Sea","アンダマン海"],
 "@off":["Off","オフ"],"@lobbyhint":["Share this code. Friends open the same link, tap \"Play online\" and pick this room","このコードを友だちに伝えよう。同じリンクを開いて「オンライン」からこのルームを選びます"],"ซูมเข้า":["Zoom in","拡大"],"ซูมออก":["Zoom out","縮小"],
 "เริ่มเกม ทุกคนออกจาก{st}พร้อมเงิน {m}": [
 "Game start! Everyone leaves {st} with {m}",
@@ -2297,6 +2302,7 @@ const laneOdds=()=>laneRough()?{g:2,s:3}:{g:1,s:2};   // แต้มเต๋�
 const LANE_STORM=4, PHRAI_TOLL=6;
 // ===== กระดานตามภูมิศาสตร์จริง (สร้างจาก tools/geo_web.py · ตำแหน่งเดียวกับเวอร์ชัน Unity) =====
 const GEO={"pos":{"BKK":[337.7,686.9],"m1":[341.8,668.2],"m2":[342.5,649.1],"AYT":[343.2,629.9],"m4":[346.9,615.1],"m5":[350.9,600.4],"LOP":[350.7,585.2],"m7":[339.1,563.6],"m8":[325.5,543.0],"m9":[312.4,522.3],"NSW":[302.3,499.9],"m11":[300.9,472.8],"m12":[304.7,445.9],"m13":[310.5,419.3],"PSL":[315.3,392.5],"m15":[312.5,368.1],"m16":[307.6,344.0],"UTD":[302.3,320.0],"m18":[299.2,307.4],"m19":[294.2,295.5],"DNC":[286.4,285.2],"m21":[273.0,272.9],"m22":[258.6,261.7],"LPG":[243.5,251.5],"m24":[228.3,243.8],"m25":[213.0,236.2],"LPN":[199.1,226.3],"m27":[197.3,213.7],"CMI":[195.6,201.0],"sk1":[296.1,394.1],"sk2":[276.9,392.3],"SKT":[274.3,374.3],"pa1":[168.4,191.6],"pa2":[144.0,176.4],"PAI":[145.6,148.9],"py1":[249.0,228.8],"py2":[257.3,206.8],"py3":[268.1,186.2],"PYO":[281.8,167.1],"cr1":[282.8,142.6],"cr2":[285.7,118.1],"CRI":[276.2,96.2],"ph1":[299.9,291.8],"ph2":[307.0,275.3],"PHR":[311.6,257.8],"nn1":[323.5,233.9],"nn2":[338.7,213.4],"NAN":[363.8,204.5],"f1":[299.7,272.1],"f2":[293.0,213.7],"sr1":[356.5,628.7],"sr2":[367.3,620.8],"SRB":[378.0,612.7],"e1":[355.4,690.8],"e2":[373.5,690.6],"CCO":[391.6,689.9],"c1":[390.5,702.8],"c2":[387.0,715.3],"CBI":[381.7,727.1],"p1":[376.4,739.4],"p2":[373.0,752.2],"PTY":[373.2,765.6],"ry1":[382.6,776.8],"ry2":[395.7,784.0],"RYG":[409.8,789.1],"ct1":[435.5,791.6],"ct2":[461.3,793.2],"CTI":[486.9,796.2],"tr1":[504.0,803.4],"tr2":[518.7,814.6],"TRT":[525.2,831.7],"s1":[324.2,686.8],"s2":[311.1,682.4],"NPT":[297.9,678.8],"s4":[285.2,683.9],"s5":[277.1,695.1],"RBR":[273.1,708.5],"s7":[275.3,722.3],"s8":[280.4,735.3],"PBI":[285.5,748.3],"s10":[289.5,765.3],"s11":[289.5,782.7],"HHN":[287.4,800.1],"k1":[282.4,669.3],"k2":[265.3,663.6],"KRI":[247.3,661.0],"q1":[284.0,356.3],"q2":[296.3,339.7],"n3":[391.0,193.8],"n4":[356.5,179.0],"n5":[319.4,172.1],"l1":[370.0,602.0],"l2":[361.7,591.7],"v1":[382.7,638.4],"v2":[387.7,664.0],"i1":[409.3,703.0],"i2":[423.6,719.5],"i3":[426.7,740.5],"i4":[431.8,761.8],"i5":[447.3,777.0],"i6":[466.7,787.4],"k3":[237.4,695.2],"k4":[254.6,726.3],"ne1":[385.9,593.8],"ne2":[403.2,593.1],"PKC":[423.5,594.9],"ne4":[443.8,583.3],"ne5":[463.5,570.9],"KRT":[486.9,569.9],"nb1":[502.9,543.0],"nb2":[518.9,516.1],"nb3":[533.4,488.5],"nb4":[546.1,459.9],"KKN":[555.0,429.9],"u1":[554.1,406.4],"u2":[552.6,382.9],"u3":[550.9,359.4],"UDN":[551.3,335.9],"nk1":[551.6,320.7],"nk2":[550.4,305.6],"NKI":[546.6,290.8],"lo1":[517.9,328.1],"lo2":[484.2,322.0],"LOE":[451.5,328.2],"ea1":[517.8,569.1],"ea2":[548.7,567.9],"BRM":[579.7,567.9],"ea4":[592.2,571.3],"ea5":[604.4,575.8],"SRN":[617.0,578.7],"ub1":[660.7,571.6],"ub2":[704.3,563.5],"UBN":[744.3,545.0],"md1":[746.8,502.8],"md2":[739.1,461.1],"MDH":[731.2,419.4],"np1":[731.2,391.4],"np2":[733.7,363.7],"NPM":[736.8,335.9],"sn1":[592.4,349.7],"sn2":[634.8,358.6],"SKN":[678.1,359.9],"sn4":[698.6,354.2],"sn5":[717.7,345.2],"re1":[579.3,444.6],"re2":[604.4,458.0],"RET":[631.5,466.3],"re4":[671.9,488.4],"re5":[710.3,513.9],"s12":[289.3,825.4],"s13":[283.8,850.1],"PKN":[272.5,873.0],"cp1":[259.4,917.5],"cp2":[236.9,958.5],"CPN":[214.6,999.5],"rn1":[192.6,1012.6],"rn2":[171.5,1026.8],"RNG":[164.3,1050.4],"cp4":[209.3,1032.3],"cp5":[211.9,1065.2],"cp6":[217.3,1097.9],"SNI":[228.6,1129.0],"so1":[242.7,1155.9],"so2":[265.0,1176.5],"NST":[287.4,1197.1],"pl1":[293.7,1222.6],"pl2":[295.3,1248.7],"PLG":[298.6,1274.8],"hy1":[307.4,1297.3],"hy2":[318.8,1318.7],"HYI":[330.2,1340.1],"sg1":[343.1,1335.4],"sg2":[348.1,1322.5],"SGK":[351.8,1309.2],"kb1":[212.8,1161.5],"kb2":[203.6,1196.4],"KBI":[189.5,1229.7],"pg1":[160.5,1098.6],"pg2":[157.6,1146.9],"PNA":[154.0,1195.2],"pn1":[161.5,1210.8],"pn2":[173.7,1222.8],"pk1":[148.2,1222.7],"PKT":[141.0,1249.8],"tg1":[213.8,1243.2],"tg2":[236.1,1259.8],"TRG":[254.7,1280.5],"tp1":[276.9,1279.7],"KSM":[292.0,1093.5],"PPI":[176.4,1263.3],"LNT":[203.4,1274.8],"KCG":[508.4,849.9],"SMT":[426.3,800.1]},"view":[32,30,800,1449],"R":["CBI","CCO","CMI","CPN","CRI","HHN","KBI","KCG","KKN","KSM","LOE","MDH","NAN","NKI","NPM","NST","NSW","PAI","PBI","PHR","PKC","PKN","PKT","PLG","PNA","PSL","PTY","PYO","RBR","RET","RNG","SGK","SKT","SMT","SNI","SRB","SRN","TRT","UBN","UDN","UTD"],"U":["BRM","CTI","KRT","LNT","LPG","NPT"],"D":["BKK","RYG"],"thai":"M302.5 57.1L301.8 62.8L304.2 64.0L307.2 61.5L311.6 55.0L315.9 51.3L320.6 50.5L326.0 55.0L331.4 64.5L337.1 70.0L339.4 70.5L341.5 74.8L341.8 79.1L339.1 87.9L334.7 98.3L328.0 110.9L330.4 121.6L339.1 130.4L349.5 135.5L360.6 134.1L366.3 131.5L371.0 127.4L375.7 125.4L381.1 124.9L398.9 127.9L404.2 130.9L404.9 136.7L402.9 152.0L405.6 163.2L410.6 174.8L410.9 185.7L404.9 203.3L399.9 220.1L394.2 228.1L390.1 233.4L388.8 236.9L389.1 240.3L393.2 245.3L397.2 251.7L398.2 258.1L397.9 265.7L394.8 276.1L384.4 298.9L375.7 319.2L380.4 323.3L388.5 326.3L394.2 329.3L399.9 327.3L412.3 315.4L423.0 306.4L436.1 297.4L448.5 289.9L453.6 283.9L456.6 276.1L460.6 273.1L466.0 274.9L472.7 271.6L480.8 263.1L487.2 259.1L491.5 259.7L499.2 265.1L510.3 274.9L520.4 280.9L529.1 282.7L533.5 286.4L533.1 291.9L535.2 295.4L539.2 296.9L540.9 296.2L540.5 293.5L544.6 289.7L552.9 284.5L561.3 281.6L570.1 280.7L575.8 276.6L579.5 266.1L584.8 258.1L589.5 254.4L595.2 252.6L596.9 250.1L593.9 246.8L594.2 243.6L597.6 240.1L605.0 238.8L616.4 239.3L629.5 242.6L644.6 248.9L654.7 251.1L659.4 248.8L668.8 258.6L682.5 280.4L694.3 297.0L704.0 308.2L714.4 316.8L725.2 322.8L733.2 331.0L740.3 346.5L734.9 367.8L733.6 386.3L734.2 409.1L740.6 426.4L752.7 438.5L759.7 448.4L761.8 455.7L771.2 462.2L788.3 467.5L795.3 472.3L792.3 476.7L792.3 481.7L794.7 487.5L800.4 492.2L809.8 496.0L815.5 500.0L817.2 504.1L816.8 510.8L814.8 520.3L810.8 527.4L805.1 532.4L804.4 536.4L803.1 542.4L803.1 554.7L807.1 563.1L808.4 573.6L806.1 582.0L804.1 599.5L803.7 606.4L801.7 612.0L796.7 617.7L789.3 623.0L780.2 627.7L774.5 629.7L773.2 630.7L769.1 636.0L764.1 641.2L760.4 641.2L757.7 638.5L755.7 635.2L754.4 627.8L746.0 624.2L736.6 621.8L717.8 625.5L702.3 627.5L685.2 625.0L669.1 628.2L662.4 628.7L654.7 628.2L647.3 628.2L639.9 627.0L626.8 622.5L621.8 622.8L611.0 626.7L599.9 629.2L589.5 631.0L573.8 638.7L562.3 649.8L559.0 657.6L553.3 665.6L545.6 678.1L535.5 690.1L528.4 695.6L530.5 698.8L528.4 702.7L517.7 704.4L509.0 705.1L507.3 707.1L508.3 731.2L511.3 740.4L517.0 751.4L520.7 757.4L523.4 775.3L524.1 790.5L536.2 800.1L543.2 807.5L547.9 813.8L546.2 818.0L543.5 830.3L546.2 846.1L563.4 880.4L564.7 882.9L562.7 883.2L560.0 876.6L551.3 865.4L548.6 853.6L538.5 840.4L533.1 835.3L531.1 839.6L528.1 844.3L518.0 837.6L509.6 830.4L501.9 817.0L500.9 820.1L498.9 822.9L490.2 812.3L480.8 803.8L472.4 800.6L467.3 797.8L462.3 793.3L451.9 788.7L425.7 795.3L392.8 790.2L380.1 795.1L374.7 792.0L371.7 786.2L374.7 776.3L375.4 755.5L379.4 740.9L377.4 729.7L379.4 724.6L380.7 717.4L375.7 714.6L352.2 708.9L347.2 704.4L341.1 709.6L312.9 712.4L302.5 716.7L292.8 724.9L290.1 735.5L295.8 742.4L299.5 754.5L289.4 780.8L287.7 788.5L291.8 820.8L290.1 838.4L284.7 850.3L276.0 860.7L272.3 878.9L265.6 887.2L256.2 906.2L250.1 930.0L245.8 941.0L243.1 961.3L224.3 991.9L219.9 1009.2L213.2 1015.9L215.6 1021.1L215.9 1029.7L213.6 1052.9L212.9 1072.0L215.6 1082.3L224.6 1102.6L222.6 1108.6L221.6 1117.0L229.0 1120.8L234.7 1122.0L265.3 1112.3L275.7 1114.8L279.7 1123.8L282.4 1131.6L287.4 1173.9L290.1 1181.9L296.5 1189.4L303.2 1197.2L305.5 1195.9L305.9 1192.9L306.2 1189.5L312.6 1197.5L317.3 1212.5L333.4 1291.8L338.1 1301.9L341.8 1312.4L332.1 1307.3L329.4 1289.8L326.7 1282.3L323.0 1281.3L317.6 1281.3L317.3 1278.3L321.3 1272.5L320.6 1265.6L314.9 1260.0L305.9 1264.5L306.2 1276.8L310.2 1286.3L325.7 1307.4L330.7 1316.2L336.8 1318.7L345.8 1317.4L356.6 1326.4L365.0 1334.7L386.1 1347.5L398.9 1346.2L412.6 1343.0L421.7 1343.9L430.8 1347.2L441.5 1357.9L459.0 1384.7L487.2 1407.0L484.1 1412.5L482.8 1420.8L471.7 1432.1L470.0 1438.6L465.7 1446.9L457.9 1451.3L451.6 1452.1L447.5 1451.4L444.9 1449.8L440.5 1441.9L438.1 1439.6L436.1 1438.9L422.0 1444.4L408.3 1450.3L405.9 1455.8L402.2 1461.9L398.2 1464.4L394.8 1464.9L391.8 1461.2L386.8 1456.6L382.7 1452.1L383.8 1444.9L391.5 1434.3L392.5 1427.0L391.5 1414.1L389.5 1406.8L387.1 1406.6L383.4 1405.5L372.7 1406.6L367.3 1398.3L365.0 1389.3L361.6 1386.0L357.9 1384.0L349.8 1387.2L343.8 1385.3L323.3 1377.3L315.6 1364.7L311.2 1364.4L307.6 1365.7L306.2 1368.7L303.9 1383.3L302.2 1387.8L279.0 1358.2L262.9 1346.0L264.9 1324.1L260.2 1319.7L254.2 1319.4L249.5 1313.2L253.5 1300.1L247.1 1302.6L238.4 1302.1L231.3 1298.6L226.0 1280.4L222.3 1275.0L214.9 1265.3L205.2 1265.3L201.8 1260.8L202.5 1249.1L195.4 1242.0L186.0 1236.0L178.3 1232.7L170.2 1213.7L163.9 1209.0L158.5 1205.4L151.1 1207.9L148.8 1214.7L143.7 1221.2L138.4 1220.3L133.0 1216.7L126.9 1197.7L125.6 1186.2L127.3 1164.7L135.0 1145.4L139.4 1114.6L146.1 1095.2L150.4 1088.7L157.2 1062.2L170.2 1028.2L171.6 1021.1L174.3 1012.9L176.3 1005.3L177.0 993.1L175.3 986.8L175.3 983.1L178.0 978.6L187.4 971.0L200.1 958.3L215.6 940.5L231.3 913.4L239.1 897.5L242.4 891.9L245.8 890.2L251.2 884.7L254.8 878.7L255.2 875.7L246.5 846.1L241.1 836.4L238.1 825.1L236.7 816.8L234.7 809.3L235.7 802.1L232.7 797.8L225.6 792.2L218.3 783.8L213.9 770.2L213.9 762.5L209.5 755.9L207.8 748.9L210.5 742.2L214.2 736.6L213.9 711.2L212.5 703.6L210.5 690.1L205.8 679.9L199.1 668.0L191.7 658.1L171.9 640.3L157.8 628.5L150.8 617.5L142.0 605.2L135.7 596.2L127.6 584.9L123.6 569.4L121.2 552.9L122.6 547.4L126.3 543.9L131.3 540.9L135.3 540.3L146.7 532.8L154.8 533.4L156.5 531.8L157.2 528.3L156.1 513.3L156.8 493.3L158.2 477.0L159.8 466.3L181.0 453.9L185.4 448.4L187.4 442.5L187.4 437.4L185.7 433.4L182.7 431.1L168.9 441.9L166.2 439.4L159.8 421.7L157.2 416.4L153.5 409.9L149.1 400.9L148.4 385.3L145.4 377.6L128.6 361.1L120.9 352.3L110.5 339.5L98.1 324.2L85.3 309.9L79.3 300.9L77.3 298.9L76.6 295.4L80.3 285.5L78.6 275.7L72.2 262.7L69.5 254.6L70.2 251.4L67.2 250.3L60.1 250.9L53.4 244.9L46.7 231.9L46.4 229.6L48.4 229.8L56.4 231.9L59.5 231.6L65.2 228.6L73.9 225.4L79.3 224.4L81.0 223.0L81.6 219.8L77.3 190.0L77.9 183.8L86.3 171.0L85.3 158.0L87.7 139.4L96.7 126.6L103.8 120.7L106.1 111.6L109.2 109.6L114.9 110.4L126.9 117.2L132.0 117.6L139.4 117.4L147.1 116.9L150.8 116.2L175.6 109.6L181.0 108.7L186.4 109.6L190.1 109.2L194.1 106.2L196.8 100.8L199.8 83.6L201.5 80.4L204.8 77.9L210.2 76.3L216.2 76.4L224.3 79.8L229.3 79.9L235.0 78.6L240.1 76.1L243.1 73.1L244.8 69.5L243.4 62.6L239.7 53.8L240.7 52.8L247.5 54.6L257.5 56.8L264.9 56.3L270.0 54.8L274.7 50.6L281.0 46.8L286.7 47.6L291.4 51.1L302.5 57.1ZM142.7 1247.7L141.7 1254.8L138.0 1254.6L134.0 1259.1L132.3 1259.8L129.0 1245.5L132.6 1225.3L134.7 1222.3L137.3 1227.7L145.1 1230.2L141.7 1241.7L142.7 1247.7ZM517.4 855.7L517.7 858.1L513.0 856.4L511.3 857.3L505.6 856.6L502.9 843.3L503.6 840.1L507.3 841.1L513.0 847.8L515.7 852.3L517.4 855.7ZM297.8 1086.2L298.2 1091.7L296.1 1098.2L287.7 1102.0L284.7 1096.8L285.4 1088.7L286.7 1086.7L295.1 1087.2L297.8 1086.2ZM298.2 1075.7L297.1 1077.2L293.5 1074.2L290.8 1070.7L289.4 1066.4L295.1 1066.5L297.8 1070.7L298.2 1075.7ZM133.3 1137.4L128.0 1138.6L128.6 1133.3L130.0 1129.9L132.6 1129.1L133.7 1134.8L133.3 1137.4ZM205.2 1277.4L207.5 1289.1L204.2 1286.6L201.5 1281.6L201.5 1274.3L202.1 1273.1L205.2 1277.4ZM534.1 885.7L532.5 895.7L527.4 891.7L528.4 886.6L530.8 884.4L534.1 885.7ZM259.5 1380.2L257.9 1380.7L254.5 1372.8L258.9 1361.7L263.2 1375.3L259.5 1380.2ZM159.8 1244.7L158.8 1246.3L154.1 1228.0L160.8 1232.8L159.8 1244.7Z","regions":{"n":"M11.3 10.8L449.6 10.8L412.3 260.2L393.7 317.7L440.3 394.4L431.0 538.3L216.5 538.3L197.9 394.4L216.5 317.7L151.2 327.3L11.3 288.9Z","ne":"M412.3 260.2L850.6 221.8L850.6 653.4L421.7 653.4L431.0 538.3L440.3 394.4L393.7 317.7Z","e":"M370.4 639.0L421.7 653.4L645.5 653.4L645.5 921.9L370.4 921.9Z","w":"M11.3 288.9L151.2 327.3L216.5 317.7L197.9 394.4L216.5 538.3L277.1 634.2L300.4 720.5L314.4 806.8L314.4 960.2L11.3 960.2Z","s":"M11.3 960.2L570.9 960.2L570.9 1526.0L11.3 1526.0Z"},"labels":{"n":[161,97],"ne":[627,610],"c":[268,562],"e":[506,740],"w":[170,442],"s":[328,1018]}};
+const LAND={"nb":"M57 233L82 224L79 190L79 184L88 171L89 140L105 122L107 112L114 112L126 119L132 119L151 118L176 111L191 111L198 101L201 84L205 79L216 78L229 81L236 80L244 74L246 70L242 55L265 58L281 48L301 58L300 63L304 65L313 56L320 52L330 65L338 72L340 79L338 87L327 111L329 122L338 132L350 137L361 135L372 129L381 126L403 132L401 152L409 175L410 185L398 219L387 237L388 241L396 252L396 265L374 319L380 325L394 331L401 329L424 307L449 291L458 277L473 273L487 261L520 282L528 284L532 287L534 296L539 298L554 286L570 282L577 278L586 259L597 253L598 250L596 244L598 242L616 241L644 250L655 252L659 251L703 309L732 332L739 347L733 368L732 386L733 409L739 427L752 439L758 449L761 457L770 463L793 473L791 482L793 488L814 501L816 504L813 520L804 532L802 542L802 555L807 573L802 606L796 617L774 629L764 640L759 638L755 627L737 620L702 626L685 623L662 627L647 627L622 621L589 630L573 637L561 649L544 677L527 695L528 701L509 704L506 706L507 732L519 758L523 791L546 814L542 830L545 847L562 881L565 884L566 879L570 883L570 895L581 907L578 931L584 960L605 959L621 938L631 946L637 961L633 973L625 976L620 982L619 989L625 995L633 999L650 992L653 986L658 992L688 996L711 1015L725 1032L738 1029L745 1037L759 1041L764 1048L765 1055L747 1063L741 1084L739 1161L746 1167L735 1182L747 1184L769 1179L789 1162L805 1135L868 1105L871 1094L862 1077L840 1050L869 1079L885 1091L896 1090L896 1060L875 1038L892 1053L896 1055L896 282L874 257L858 248L841 230L817 186L818 179L825 172L833 156L835 127L850 94L857 90L867 90L896 63L896 -31L-31 -31L-31 420L-23 418L-5 397L4 372L-1 356L4 346L1 341L28 366L26 369L30 386L35 400L41 407L45 422L59 422L54 427L55 442L61 449L66 447L69 430L67 424L63 422L72 420L69 427L70 447L64 469L76 484L82 526L79 538L84 550L86 581L91 593L98 591L102 596L97 595L95 601L103 631L112 648L110 664L114 691L120 698L124 668L126 689L142 713L149 731L157 744L165 791L165 803L161 813L166 821L161 825L159 831L167 835L165 843L167 858L163 863L162 880L169 883L179 878L183 882L177 886L172 894L172 927L167 938L166 951L153 974L146 982L152 1013L149 1029L157 1045L167 1031L172 1029L178 1005L177 984L217 941L243 893L252 886L257 876L248 846L242 836L236 809L237 802L220 783L215 762L211 755L209 749L216 736L215 711L212 689L193 657L159 627L129 584L125 569L124 548L147 534L155 535L158 532L158 493L161 467L182 455L187 449L189 437L182 430L169 440L167 439L151 401L150 385L147 377L130 360L79 298L82 285L71 255L72 251L61 249L55 244L48 231ZM135 749L129 738L127 740L127 758L133 767ZM143 792L132 789L133 824L141 822L149 810L150 799L146 798ZM111 815L103 816L97 821L104 829L112 821ZM119 841L117 827L111 825L107 832L110 840L114 842ZM159 863L163 858L147 845L145 849L148 865ZM114 880L107 867L105 867L105 884L112 891ZM154 872L138 875L144 897L154 900L158 879ZM131 901L135 881L133 874L129 877L122 896L121 906L125 908ZM155 942L152 941L148 952L153 956L157 955ZM120 951L111 962L119 962L124 967L127 976L130 977L133 971L125 954ZM132 1047L133 1040L124 1041L116 1048L114 1059L118 1060ZM97 1536L58 1503L29 1505L9 1499L-3 1498L-31 1504L-30 1541L98 1541ZM576 913L571 913L569 917L569 923L571 926L576 924ZM592 970L590 974L598 983L602 977ZM667 1004L649 1011L658 1024L666 1045L670 1041L673 1014ZM264 1388L257 1390L258 1396L267 1406L275 1402L279 1403L285 1396L277 1384L268 1389ZM322 1432L324 1451L322 1470L334 1522L341 1541L611 1541L581 1486L570 1475L552 1463L529 1442L510 1413L504 1409L486 1406L481 1420L470 1431L465 1446L458 1450L448 1450L439 1438L436 1437L407 1449L401 1461L396 1463L384 1452L385 1445L393 1434L393 1414L390 1406L383 1404L373 1405L366 1388L362 1385L358 1383L350 1386L324 1376L317 1364L311 1363L305 1368L301 1388L304 1400L314 1413ZM324 1487L314 1480L309 1482L308 1500L317 1502Z","nbLines":"M559 -28L580 3L630 21L638 19L653 5L673 -3L696 9L718 26L713 34L698 45L721 52L729 68L740 67L746 72L750 86L740 96L733 111L719 124L688 117L667 118L665 121L669 137L666 143L654 150L653 154L731 203L770 217L765 236L772 247L788 262L800 265L812 281L815 295L821 305L851 336L875 355L890 375L896 378M889 859L888 884L851 877L843 887L836 889L835 893L837 923L865 947L862 958L865 970L845 961L837 963L828 951L795 955L787 965L761 959L759 961L761 979L743 995L717 996L703 1008M458 -29L450 -23L436 -31M424 -31L411 -27L405 -31M774 629L780 644L790 653L807 649L826 655L841 671L857 671L863 658L849 630L866 628L872 618L884 620L896 610M356 -31L348 -15L340 -8L339 -1L348 5L321 11L314 17L308 31L302 57","big":"M152 -4L151 12L165 41L165 51L169 59L169 68L161 73L157 73L150 79L140 80L126 88L106 92L97 91L93 92L89 101L81 102L80 109L72 117L70 131L66 143L60 148L61 169L57 179L55 197L52 201L47 200L44 196L43 195L42 198L45 223L44 225L53 241L53 247L61 254L64 248L71 250L71 253L69 256L75 265L76 273L78 274L82 282L76 289L76 295L74 297L79 318L83 330L82 336L76 341L74 344L74 358L72 359L68 372L71 382L68 405L74 418M299 544L296 551L292 554L294 558L292 561L295 563L293 568L298 573L301 584L300 595L305 601L302 616L306 624L302 646L303 651L307 654L308 665L311 670L312 679L309 683L317 685L310 690L314 691L314 693L316 691L315 696L312 695L313 697L312 699L317 709M304 499L300 504L300 510L298 512L301 513L301 523L303 523L302 527L299 527L300 531L298 530L300 533L297 541L299 541L302 550L314 551L326 575L328 575L329 580L332 581L334 598L333 611L334 618L331 627L334 634L337 634L339 647L342 651L340 655L343 658L342 662L345 665L342 678L338 685L339 690L337 692L342 693L344 691L347 692L345 695L342 697L347 700M357 -30L349 -14L342 -11L343 -8L340 -5L339 1L341 4L349 2L352 3L341 10L325 8L322 12L317 14L311 21L307 28L300 54L301 62L305 65L307 59L311 57L313 52L320 49L323 50L334 69L340 73L343 71L346 72L347 106L354 105L366 98L378 100L385 103L386 101L390 102L395 98L408 105L436 104L440 104L442 100L450 94L465 92L475 82L482 82L489 79L495 80L501 89L498 94L489 101L481 102L467 118L461 121L461 139L469 145L461 157L459 182L461 187L459 194L465 203L460 220L454 231L450 234L444 235L435 248L429 251L422 262L425 278L424 286L426 290L432 293L436 291L434 297L436 297L438 292L440 293L444 289L452 288L458 272L469 276L485 259L492 259L495 265L506 274L512 276L519 281L533 284L535 287L533 295L541 298L540 292L557 282L567 278L574 280L578 276L577 269L579 266M579 266L584 263L586 255L598 252L593 246L595 241L607 237L622 239L636 245L644 246L651 252L660 247L666 251L675 270L684 278L689 291L697 297L706 311L730 325L738 335L740 341L740 357L733 375L737 404L734 412L734 420L744 428L749 437L759 445L760 455L763 459L779 466L797 470L791 475L791 479L796 490L799 494L806 494L814 498L818 506L814 525L803 531L802 535L816 536L820 545L829 554M753 894L756 897L772 905L781 912L784 928L779 936L775 948L777 965L780 969L787 970L790 973L793 989L805 996L810 1003L816 1007L824 1008L832 1016L862 1024M753 894L753 905L762 908L759 914L763 920L761 929L764 934L763 952L768 956L766 960L767 965L765 968L770 978L777 982L781 991L789 994L790 1002L798 1007L819 1032L835 1046M830 555L835 558L841 567L842 584L845 589L843 594L839 599L837 610L839 632L833 653L839 662L848 666L848 671L851 675L848 684L854 693L852 702L845 710L842 720L847 727L848 735L855 744L855 755L847 777L851 786L852 797L850 805L854 813L855 823L853 827L849 830L833 830L811 827L807 832L809 841L806 849L802 854L800 861L796 863L790 861L774 860L771 862L769 868L757 870L756 873L759 877L752 885L753 894","small":"M185 109L188 111L190 123L197 142L194 156L198 171L193 175L198 204L195 222L191 229L177 237L170 239L169 244L170 247L166 251L164 267L162 267L163 270L160 272L162 272L163 277L161 278L163 280L165 279L167 282L164 286L165 290L174 308L170 313L171 328L169 332L171 335L181 330L187 332L192 351L203 354L206 361L203 367L209 377L207 384L210 387L212 393L231 409L239 411L249 429L248 431L253 436L260 438L264 445L268 451L272 453L273 458L279 466L279 471L297 482L299 493L306 498M188 454L187 461L184 464L185 468L181 472L181 480L185 486L180 494L182 502L188 512L181 518L182 524L188 532L187 534L190 540L191 550L195 552L196 558L206 568L208 574L204 578L201 584L204 612L219 634L222 645L237 652L239 657L245 656L249 663L260 669L269 667L272 673L279 678L280 681L277 687L278 691L275 693L273 701L275 705L283 708L289 718L291 718L291 723M401 152L399 141L390 130L385 134L377 133L374 135L372 140L373 143L370 147L370 158L367 162L369 165L367 167L365 176L363 189L366 194L369 196L367 198L362 211L363 215L362 216L363 216L362 224L365 231L369 232L375 248L372 251L366 266L357 274L342 278L336 285L335 290L344 302L335 307L327 306L324 310L315 313L312 314L311 311L305 312L301 316L304 320L302 323L304 334L301 335L302 338L298 340L299 349L297 356L308 368L306 371L310 373L308 374L312 379L310 379L312 384L314 385L314 389L316 391L311 397L317 406L315 406L315 420L317 419L318 422L323 421L323 425L327 432L327 437L330 442L331 449L329 462L324 470L321 472L319 481L314 484L314 490L311 489L313 492L306 498M422 435L422 437L428 438L432 441L430 445L431 450L439 450L439 455L449 463L447 469L448 475L454 489L460 492L461 496L471 504L478 500L485 508L491 502L493 496L498 494L500 495L508 490L509 484L513 473L524 462L528 464L531 462L532 459L539 455L542 448L546 447L549 445L554 436L561 435L560 434L567 435L570 442L575 443L578 447L582 448L581 452L584 452L597 449L604 450L607 448L610 448L614 453L615 451L623 450L624 451L627 451L627 450L630 452L633 452L632 450L636 449L645 454L644 456L652 460L654 464L656 471L657 470L654 477L655 479L658 476L663 480L665 479L668 484L665 486L665 490L671 488L671 486L674 488L676 491L676 500L679 500L686 514L691 517L693 523L697 525L699 523L700 529L704 531L705 530L704 536L711 537L717 536L721 538L725 544L727 543L731 549M478 636L484 629L484 625L487 619L490 618L494 611L493 601L496 596L497 579L500 575L502 566L510 557L512 558L514 547L518 544L525 543L535 535L537 531L540 532L546 529L548 531L556 530L557 528L561 531L566 531L569 526L570 527L576 523L577 525L581 524L582 527L585 527L586 532L589 531L595 537L599 537L605 533L609 534L609 536L611 534L613 534L618 538L623 540L629 536L632 531L634 535L647 528L648 523L654 522L656 525L659 525L659 527L670 528L671 532L678 534L687 541L688 545L690 543L692 544L700 548L700 551L707 554L713 552L730 554L733 551L730 550L731 549M731 549L738 544L741 544L739 546L742 547L769 537L778 538L782 544L793 538L800 541L804 536"};
 for(const k in GEO.pos) if(NODES[k]){NODES[k].x=GEO.pos[k][0];NODES[k].y=GEO.pos[k][1];}
 LABEL_R.clear();GEO.R.forEach(k=>LABEL_R.add(k));LABEL_UP.clear();GEO.U.forEach(k=>LABEL_UP.add(k));LABEL_DN.clear();GEO.D.forEach(k=>LABEL_DN.add(k));
 const VB=GEO.view;   // x y w h ของกระดาน
@@ -2420,62 +2426,86 @@ function commit(){
   });
 }
 
+// ================= ฉากแผนที่ =================
+// พื้นหลังนิ่งอยู่ใน map/land_*.webp ส่วนต้นไม้ เนินเขา และตึกวาดบน canvas (ดู SCENE) สร้างทั้งหมดจาก tools/map_art/draw.js
+// ถ้าย้ายช่องหรือเพิ่มถนน ให้รันสคริปต์นั้นใหม่ · แผ่นดินที่วาดด้วย SVG ใช้แสดงระหว่างรอภาพโหลด
+const LAND_TILES=6;
+const REG_COL={n:"#5E9E4A",ne:"#D08A2E",c:"#B59A2C",e:"#2C93A8",w:"#8A6BB0",s:"#1F9A7C"};
+const regKey=s=>SOUTH.has(s)?"s":ISAN.has(s)?"ne":NORTH.has(s)?"n":EAST.has(s)?"e":WEST.has(s)?"w":"c";
+const edgeLines=()=>EDGES.map(([a,b,k])=>({k,p:[NODES[a].x,NODES[a].y,NODES[b].x,NODES[b].y]}));
+const lineD=p=>`M${p[0]} ${p[1]}L${p[2]} ${p[3]}`;
+const laneMid=(a,b)=>[(NODES[a].x+NODES[b].x)/2+18,(NODES[a].y+NODES[b].y)/2-6];
+const ringsOf=d=>d.split("M").filter(Boolean).map(r=>r.replace("Z","").split("L").map(p=>p.trim().split(/\s+/).map(Number)));
+const LBL_FS=7;
+function labelBox(id){   // กรอบป้ายชื่อเมือง + จุดเจ้าของกิจการ
+  const n=NODES[id], s=stN(id), w=LANG==="ja"?s.length*LBL_FS:LANG==="en"?s.length*3.7:s.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,"").length*4.4;
+  return LABEL_UP.has(id)?[n.x-w/2,n.y-17,n.x+w/2,n.y-8]:LABEL_DN.has(id)?[n.x-w/2,n.y+6,n.x+w/2,n.y+20]:LABEL_R.has(id)?[n.x,n.y-6,n.x+10+w,n.y+9]:[n.x-10-w,n.y-6,n.x,n.y+9];
+}
+const SEA_LBL=[[480,1140,"อ่าวไทย"],[82,1345,"ทะเลอันดามัน"]], COMPASS=[690,1330];
+
 // ================= BOARD =================
-const svg=$("board");
+const svg=$("board"), landSvg=$("land");
 function buildBoard(){
-  svg.setAttribute("viewBox",VB.join(" "));
-  const RG=GEO.regions, LB=GEO.labels;
-  let h=`<defs><clipPath id="thaiClip"><path d="${GEO.thai}"/></clipPath></defs><rect x="${VB[0]-50}" y="${VB[1]-50}" width="${VB[2]+100}" height="${VB[3]+100}" fill="var(--sea)"/>`
-    +`<g clip-path="url(#thaiClip)"><path d="${GEO.thai}" fill="var(--field-c)"/><path d="${RG.n}" fill="var(--field-n)"/><path d="${RG.ne}" fill="var(--field-ne)"/><path d="${RG.e}" fill="var(--field-e)"/><path d="${RG.w}" fill="var(--field-w)"/><path d="${RG.s}" fill="var(--field-s)"/></g>`
-    +`<path d="${GEO.thai}" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round"/>`;
-  const RL=(k,txt,col)=>`<text x="${LB[k][0]}" y="${LB[k][1]}" text-anchor="middle" font-size="9" font-weight="600" fill="${col}" opacity=".75" font-family="Mitr">${T(txt)}</text>`;
-  h+=RL("n","ภาคเหนือ","#6E9A64")+RL("ne","ภาคตะวันออกเฉียงเหนือ","var(--lbl-ne)")+RL("c","ภาคกลาง","#A98C4E")+RL("e","ภาคตะวันออก","var(--lbl-e)")+RL("w","ภาคตะวันตก","var(--lbl-w)")+RL("s","ภาคใต้","var(--lbl-s)");
-  for(const id of ISLANDS){const n=NODES[id];h+=`<ellipse cx="${n.x}" cy="${n.y}" rx="10" ry="8" fill="${SEA_ZONE[id]==="east"?"var(--field-e)":"var(--field-s)"}" stroke="var(--line)" stroke-width=".8"/>`;}
-  for(const [a,b] of SEA_LANES){ const A=NODES[a],B=NODES[b],mx=(A.x+B.x)/2+18,my=(A.y+B.y)/2-6;
-    h+=`<path class="lane" d="M${A.x} ${A.y}Q${mx} ${my} ${B.x} ${B.y}"/><text class="lane-ic" x="${(A.x+2*mx+B.x)/4}" y="${(A.y+2*my+B.y)/4+2.5}" text-anchor="middle">🚢</text>`; }
-  for(const [a,b,k] of EDGES){const A=NODES[a],B=NODES[b];if(k==="sea"){h+=`<line class="sea" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`;continue;}if(k==="rail"||k==="future") h+=`<line class="hwy${k==="future"?" fut-hwy":""}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`; h+=`<line class="${k==="rail"?"rail":k==="bus"?"bus":k==="road"?"road":"fut"}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`;}
+  svg.setAttribute("viewBox",VB.join(" ")); landSvg.setAttribute("viewBox",VB.join(" "));
+  const LB=GEO.labels, lines=edgeLines(), full=`x="${VB[0]-50}" y="${VB[1]-50}" width="${VB[2]+100}" height="${VB[3]+100}"`;
+  let h=`<rect ${full} fill="#4F88B8"/><path d="${LAND.nb}" fill="#C6C3A0"/><path d="${GEO.thai}" fill="#5BA871" stroke="#1C2B25" stroke-width=".9"/><g fill="none" stroke="#5FA3D0" stroke-linejoin="round"><path d="${LAND.small}" stroke-width="2"/><path d="${LAND.big}" stroke-width="3.6"/></g>`;
+  for(let i=0;i<LAND_TILES;i++){ const a=Math.round(VB[3]*i/LAND_TILES), b=Math.round(VB[3]*(i+1)/LAND_TILES); h+=`<image href="map/land_${i}.webp" x="${VB[0]}" y="${VB[1]+a}" width="${VB[2]}" height="${b-a+(i<LAND_TILES-1?.4:0)}" preserveAspectRatio="none"/>`; }
+  h+=`<g transform="translate(${COMPASS.join()})"><circle r="25" fill="#FFF8E3" opacity=".9" stroke="#1C2B25" stroke-width=".8"/><circle r="21" fill="none" stroke="#B98A3C" stroke-width=".6"/><path d="M0-19L4-4 19 0 4 4 0 19-4 4-19 0-4-4z" fill="#E9C46A" stroke="#8A5E2E" stroke-width=".6" stroke-linejoin="round"/><path d="M0-19L4-4 0 0-4-4z" fill="#D94335"/><text y="-28" text-anchor="middle" font-size="9" class="sea-name">N</text></g>`;
+  h+=`<rect class="night" ${full}/>`;
+  const RL=(k,txt)=>`<text class="reg-name" x="${LB[k][0]}" y="${LB[k][1]}">${T(txt)}</text>`;
+  h+=RL("n","ภาคเหนือ")+RL("ne","ภาคตะวันออกเฉียงเหนือ")+RL("c","ภาคกลาง")+RL("e","ภาคตะวันออก")+RL("w","ภาคตะวันตก")+RL("s","ภาคใต้")
+    +SEA_LBL.map(([x,y,t])=>`<text class="sea-name" x="${x}" y="${y}" text-anchor="middle" font-size="13">${T(t)}</text>`).join("");
+  for(const [a,b] of SEA_LANES){ const A=NODES[a],B=NODES[b],[mx,my]=laneMid(a,b), x=(A.x+2*mx+B.x)/4,y=(A.y+2*my+B.y)/4;
+    h+=`<path class="lane" d="M${A.x} ${A.y}Q${mx} ${my} ${B.x} ${B.y}"/><g transform="translate(${x},${y})"><path d="M-9 0H9L6.6 5H-7z" fill="#fff" stroke="#23405C" stroke-width=".7" stroke-linejoin="round"/><path d="M-6 0V-3.6H4.6V0zM-4-3.6V-6.4H2.4V-3.6z" fill="#FFE2B8" stroke="#23405C" stroke-width=".6"/><path d="M-1.6-6.4V-9.4H1V-6.4z" fill="#D94335" stroke="#23405C" stroke-width=".5"/><path d="M-8.6 2.2H8" stroke="#D94335" stroke-width="1"/></g>`; }
+  // ถนนสีครีม ทางรถไฟมีหมอนรอง ทางรถเมล์มีเส้นประ
+  const layer=(cls,ks)=>lines.filter(c=>ks.includes(c.k)).map(c=>`<path class="${cls}${c.k==="future"?" fut-hwy":""}" d="${lineD(c.p)}"/>`).join("");
+  h+=`<g class="ways">`+layer("sea",["sea"])+layer("way",["road","bus","rail","future"])+layer("bus-l",["bus"])+layer("rail-l",["rail"])+layer("fut",["future"])+`</g>`;
+  // พื้นหลังอยู่คนละ svg กับช่องและหมาก หมากขยับแล้วเบราว์เซอร์ไม่ต้องวาดฉากใหม่
+  landSvg.innerHTML=h; h="";
   h+=`<g class="barrier" transform="translate(${(NODES.DNC.x+NODES.f1.x)/2},${(NODES.DNC.y+NODES.f1.y)/2})"><rect x="-1.6" y="-5" width="3.2" height="10" fill="#fff" stroke="#C8361E" stroke-width=".6"/><path d="M-1.6 -3l3.2 -2M-1.6 0l3.2 -2M-1.6 3l3.2 -2M-1.6 5.8l3.2 -2" stroke="#C8361E" stroke-width=".9"/></g>`;
-  h+=`<text class="barrier" x="${NODES.f1.x}" y="${NODES.f1.y-8}" text-anchor="middle" font-size="3.4" font-weight="600" fill="#C8361E" font-family="Mitr">${T("รางใหม่ เปิด เม.ย. ปีที่ 2")}</text>`;
+  h+=`<text class="barrier new-name" x="${NODES.f2.x+7}" y="${NODES.f2.y+1.6}">${T("รางใหม่ เปิด เม.ย. ปีที่ 2")}</text>`;
+  const badge=(x,y,c,art,lbl)=>`<g transform="translate(${x},${y})" aria-label="${esc(T(lbl))}"><circle r="3.5" fill="${c}" stroke="#fff" stroke-width=".8"/>${art}</g>`;
+  let names="";
   for(const [id,n] of Object.entries(NODES)){
     if(n.t==="st"||n.t==="jn"){
-      h+=`<circle class="stn-ring" cx="${n.x}" cy="${n.y}" r="6.4"/>`;
-      if(n.t==="jn") h+=`<circle cx="${n.x}" cy="${n.y}" r="3.7" fill="var(--card)"/><text x="${n.x}" y="${n.y+1.5}" text-anchor="middle" font-size="4.2" font-weight="700" fill="#2B2100">?</text>`;
-      else h+=`<text class="stn-num" x="${n.x}" y="${n.y+1.8}" text-anchor="middle">${PROPS_AT(id).length}</text>`;
-      const r=LABEL_R.has(id), nm=stN(id), est=LANG==="th"?0:nm.length*(LANG==="ja"?6:3.15);
-      if(LABEL_UP.has(id)||LABEL_DN.has(id)){ const ty=LABEL_UP.has(id)?n.y-9:n.y+12.5, av=40;
-        h+=`<text class="stn-name" x="${n.x}" y="${ty}" text-anchor="middle"${est>av?` textLength="${av}" lengthAdjust="spacingAndGlyphs"`:""}>${esc(nm)}</text>`; }
-      else { const tx=r?n.x+9:n.x-9, avail=r?VB[0]+VB[2]-3-tx:tx-VB[0]-1.5;
-        h+=`<text class="stn-name" x="${tx}" y="${n.y+1}" text-anchor="${r?"start":"end"}"${est>avail?` textLength="${avail.toFixed(1)}" lengthAdjust="spacingAndGlyphs"`:""}>${esc(nm)}</text>`; }
-      if((FERRY[id]||LANE_PORTS.has(id))&&!ISLANDS.has(id)) h+=`<text x="${n.x+(LABEL_R.has(id)?-6.4:6.4)}" y="${n.y+8.4}" text-anchor="middle" font-size="4.4" aria-label="${esc(T("ท่าเรือ"))}">⚓</text>`;
-      if(AIRPORTS.includes(id)) h+=`<text x="${n.x+(LABEL_R.has(id)?6.4:-6.4)}" y="${n.y+8.6}" text-anchor="middle" font-size="4.6" fill="#2F6FDE" aria-label="${esc(T("สนามบิน"))}">✈</text>`;
-      if(SHOPS.has(id)) h+=`<g transform="translate(${n.x+(LABEL_R.has(id)?6:-6)},${n.y-8})" aria-label="${esc(T("ร้านขายการ์ด"))}"><rect x="-2.6" y="-2" width="5.2" height="4" rx=".6" fill="#FFC21A" stroke="#7A5A00" stroke-width=".35"/><path d="M-2.6 -.6H2.6" stroke="#7A5A00" stroke-width=".35"/><rect x="-1" y=".3" width="2" height="1.7" fill="#7A5A00"/></g>`;
-      if(TEMPLES.has(id)) h+=`<g transform="translate(${n.x+(LABEL_R.has(id)?-6.2:6.2)},${n.y-6})" aria-label="${esc(T("วัด: แก้คำสาปได้"))}"><path d="M0 -3.2L1.6 0H-1.6Z M-2.4 0H2.4V2.2H-2.4Z" fill="#D9A400" stroke="#7A5A00" stroke-width=".3"/></g>`;
-      h+=`<circle class="stn-hit" data-stn="${id}" cx="${n.x}" cy="${n.y}" r="8"/>`;
+      const col=n.t==="jn"?"#E0A800":REG_COL[regKey(id)], r=LABEL_R.has(id), d=r?1:-1, up=LABEL_UP.has(id), dn=LABEL_DN.has(id), ty0=up?n.y+6:n.y-7.4, by=dn?n.y-7.4:n.y+7;   // ป้ายอยู่ข้างไหน ไอคอนหลบไปอีกข้าง
+      h+=`<circle class="pad" cx="${n.x}" cy="${n.y}" r="8"/><circle cx="${n.x}" cy="${n.y}" r="6.3" fill="${col}" stroke="#1C2B25" stroke-width=".65"/><circle class="stn-face" cx="${n.x}" cy="${n.y}" r="4.5"/>`;
+      h+=`<text class="stn-num" x="${n.x}" y="${n.y+2.1}" text-anchor="middle">${n.t==="jn"?"?":PROPS_AT(id).length}</text>`;
+      const nm=stN(id), est=LANG==="th"?0:nm.length*(LANG==="ja"?LBL_FS:3.7);
+      if(LABEL_UP.has(id)||LABEL_DN.has(id)){ const ty=LABEL_UP.has(id)?n.y-10:n.y+14, av=46;
+        names+=`<text class="stn-name" x="${n.x}" y="${ty}" text-anchor="middle"${est>av?` textLength="${av}" lengthAdjust="spacingAndGlyphs"`:""}>${esc(nm)}</text>`; }
+      else { const tx=n.x+10*d, avail=r?VB[0]+VB[2]-3-tx:tx-VB[0]-1.5;
+        names+=`<text class="stn-name" x="${tx}" y="${n.y+1}" text-anchor="${r?"start":"end"}"${est>avail?` textLength="${avail.toFixed(1)}" lengthAdjust="spacingAndGlyphs"`:""}>${esc(nm)}</text>`; }
+      if((FERRY[id]||LANE_PORTS.has(id))&&!ISLANDS.has(id)) names+=badge(n.x-6.8*d,by,"#1D6FB8",`<circle cy="-1.6" r=".6" fill="none" stroke="#fff" stroke-width=".5"/><path d="M0-1V2M-1.9.4Q-1.7 2 0 2T1.9.4M-.9-.2H.9" stroke="#fff" stroke-width=".6" fill="none" stroke-linecap="round"/>`,"ท่าเรือ");
+      if(AIRPORTS.includes(id)) names+=badge(n.x+(dn||ISLANDS.has(id)?-6.8*d:6.8*d),dn||ISLANDS.has(id)?by:n.y+8.6,"#2F6FDE",`<path d="M0-2.4C.5-2.4.5-1.6.5-.8L2.4.5V1.1L.5.6V1.6L1.1 2.2V2.6L0 2.3-1.1 2.6V2.2L-.5 1.6V.6L-2.4 1.1V.5L-.5-.8C-.5-1.6-.5-2.4 0-2.4z" fill="#fff"/>`,"สนามบิน");
+      if(SHOPS.has(id)) names+=badge(n.x+(up?8:6.4)*d,ty0,"#FFC21A",`<path d="M-1.9-.4H1.9V2H-1.9z" fill="#fff" stroke="#7A5A00" stroke-width=".4"/><path d="M-2.3-.3L-1.8-2H1.8L2.3-.3z" fill="#D94335" stroke="#7A5A00" stroke-width=".35"/>`,"ร้านขายการ์ด");
+      if(TEMPLES.has(id)) names+=badge(n.x-(up?8:6.4)*d,ty0,"#fff",`<path d="M0-2.8L.6-.8Q1.8-.2 1.8 1H-1.8Q-1.8-.2-.6-.8zM-2.3 1H2.3V2H-2.3z" fill="#D9A400" stroke="#7A5A00" stroke-width=".35" stroke-linejoin="round"/>`,"วัด: แก้คำสาปได้");
+      names+=`<circle class="stn-hit" data-stn="${id}" cx="${n.x}" cy="${n.y}" r="8"/>`;
     } else {
-      const s=n.t==="g"?5.2:7.4;
-      h+=`<rect x="${n.x-s/2}" y="${n.y-s/2}" width="${s}" height="${s}" rx="1.6" fill="${SQ_COL[n.t]}"/>`;
-      if(SQ_SYM[n.t]) h+=`<text x="${n.x}" y="${n.y+2}" text-anchor="middle" font-size="5.6" font-weight="700" fill="${n.t==="y"?"#2B2100":"#fff"}">${SQ_SYM[n.t]}</text>`;
+      const v=n.t==="g"?4.4:6.6, w=v*1.2;
+      h+=`<rect class="pad" x="${n.x-w/2-1.3}" y="${n.y-v/2-1.3}" width="${w+2.6}" height="${v+2.6}" rx="${v*.5+.6}"/><rect class="sq" x="${n.x-w/2}" y="${n.y-v/2}" width="${w}" height="${v}" rx="${v*.42}" fill="${SQ_COL[n.t]}"/>`;
+      if(SQ_SYM[n.t]) h+=`<text class="sq-sym" x="${n.x}" y="${n.y+2.3}" fill="${n.t==="y"?"#2B2100":"#fff"}">${SQ_SYM[n.t]}</text>`;
       h+=`<circle class="sq-hit" data-sq="${id}" cx="${n.x}" cy="${n.y}" r="5.5"/>`;
     }
   }
-  h+=`<g id="dyn"></g><g id="toks"></g>`;
+  h+=`<g>${names}</g><g id="dyn"></g><g id="toks"></g>`;
   svg.innerHTML=h;
 }
 function renderBoard(){
-  svg.classList.toggle("newrail",!!S.newRail);
+  for(const v of [svg,landSvg]) v.classList.toggle("newrail",!!S.newRail);
   let h="";
   for(const s in NAME){
     if(s==="DNC") continue;
     const n=NODES[s], props=PROPS_AT(s), r=LABEL_R.has(s);
-    const ud=LABEL_UP.has(s)?n.y+9.2:LABEL_DN.has(s)?n.y+16.5:0;
+    const ud=LABEL_UP.has(s)?n.y+10.8:LABEL_DN.has(s)?n.y+18:0;
     props.forEach((p,i)=>{
-      const o=S.owners[p.id], x=ud?n.x-(props.length-1)*1.7+i*3.4:r?n.x+10.5+i*3.4:n.x-10.5-(props.length-1-i)*3.4;
-      h+=`<circle cx="${x}" cy="${ud||n.y+5.4}" r="1.25" fill="${o===undefined?"var(--bg)":S.players[o].color}" stroke="${o===undefined?"var(--muted)":"none"}" stroke-width=".4"/>`;
+      const o=S.owners[p.id], x=ud?n.x-(props.length-1)*2.2+i*4.4:r?n.x+(AIRPORTS.includes(s)&&!ISLANDS.has(s)?13.2:12)+i*4.4:n.x-(AIRPORTS.includes(s)?13.2:12)-(props.length-1-i)*4.4;
+      h+=`<circle cx="${x}" cy="${ud||n.y+6}" r="1.75" fill="${o===undefined?"#FFFDF2":S.players[o].color}" stroke="${o===undefined?"#5A6A6E":"#fff"}" stroke-width=".6"/>`;
     });
   }
-  for(const k in TREASURES){ if(treOwner(k)!==undefined) continue; const n=NODES[TREASURES[k].s]; h+=`<circle class="tre-mark" cx="${n.x}" cy="${n.y}" r="7.8" fill="none" stroke="#F2B705" stroke-width="1.5" stroke-dasharray="1.4 1"/>`; }
+  for(const k in TREASURES){ if(treOwner(k)!==undefined) continue; const n=NODES[TREASURES[k].s]; h+=`<circle class="tre-mark" cx="${n.x}" cy="${n.y}" r="8.4" fill="none" stroke="#FFC21A" stroke-width="1.8" stroke-dasharray="1.6 1.1"/>`; }
   if(S.dest){const n=NODES[S.dest];
-    h+=`<g class="destflag" transform="translate(${n.x},${n.y})"><circle r="9" fill="none" stroke="#C8361E" stroke-width="1" stroke-dasharray="2 1.4"/><path d="M2 -6.5V-17" stroke="var(--ink)" stroke-width=".9"/><path d="M2.4 -17h8l-2 3 2 3h-8z" fill="#C8361E"/></g>`;}
+    h+=`<g class="destflag" transform="translate(${n.x},${n.y})"><circle r="9" fill="none" stroke="#C8361E" stroke-width="1" stroke-dasharray="2 1.4"/><path d="M2 -6.5V-17" stroke="#3A2A1A" stroke-width="1.2"/><path d="M2.4 -18.5h11l-2.6 3.7 2.6 3.7h-11z" fill="#E8372A" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/></g>`;}
   if(UI.mode==="pick"&&UI.opts){const dd=pickDists(), mn=Math.min(...dd.values());
     for(const id of UI.opts.keys()){const n=NODES[id], v=dd.get(id), best=v===mn&&S.dest;
       h+=`<circle class="reach${best?" best":""}" data-node="${id}" tabindex="0" cx="${n.x}" cy="${n.y}" r="8.6"/>`;
@@ -2484,12 +2514,13 @@ function renderBoard(){
   $("dyn").innerHTML=h;
   renderTokens();
 }
-const OFF=[[-3.6,-3.6],[3.6,-3.6],[-3.6,3.6],[3.6,3.6]];
+const OFF=[[-5.6,-5],[5.6,-5],[-5.6,5],[5.6,5]];
+const tukArt=c=>`<ellipse cy="5.2" rx="7" ry="1.5" fill="#10261C" opacity=".35"/><g fill="#fff" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M-6.6-3.4Q-6.4-6-4-6H2.4Q4.6-6 5-3.4L6-.6 7.4 1.4V4H-6.6z"/><circle cx="-3.6" cy="4" r="1.6"/><circle cx="5" cy="4" r="1.6"/></g><path d="M-5.8-3.4H4.4L5.4-.4V2.4H-5.8z" fill="#FFF3CF"/><path d="M-4.8 0V-1.8Q-4.8-2.4-4.2-2.4T-3.6-1.8V0z" fill="#7A3E22"/><path d="M-6.8-3.2Q-6.6-6-4-6H2.4Q4.8-6 5.2-3.2z" fill="${c}"/><path d="M-6.8-3.2H5.2" stroke="#FFD34D" stroke-width=".9"/><path d="M-6-3V.4M-1-3V.4M4.2-3L5.6.2" stroke="#22272B" stroke-width=".6"/><path d="M-6.8.2H-.6V2.2H2.6V-.4H5.8Q7.6.8 7.6 3V4H-6.8z" fill="${c}"/><path d="M-6.8 1.8H-.8" stroke="#FFD34D" stroke-width=".8"/><circle cx="6.6" cy="1.4" r=".8" fill="#FFF6B0" stroke="#22272B" stroke-width=".3"/><circle cx="-3.6" cy="4.2" r="1.7" fill="#22272B"/><circle cx="5" cy="4.2" r="1.7" fill="#22272B"/><circle cx="-3.6" cy="4.2" r=".65" fill="#DDE3E6"/><circle cx="5" cy="4.2" r=".65" fill="#DDE3E6"/>`;
 function renderTokens(){
   const g=$("toks"), sig=S.players.map(p=>p.color).join("|");
   if(g.dataset.sig!==sig){   // สร้างใหม่เมื่อจำนวนหรือ "ลำดับสี" เปลี่ยน (เช่น หลังจับลำดับเดิน)
     g.dataset.sig=sig;
-    g.innerHTML=S.players.map((p,i)=>`<g class="tok" id="tok${i}"><circle class="halo" r="3.4" stroke="${p.color}"/><circle class="body" r="3.2" fill="${p.color}" stroke="#fff" stroke-width=".9"/></g>`).join("")
+    g.innerHTML=S.players.map((p,i)=>`<g class="tok" id="tok${i}"><circle class="halo" r="3.4" stroke="${p.color}"/><g class="body">${tukArt(p.color)}</g></g>`).join("")
       +`<g id="ghostTok" style="display:none"><path d="M-2.6 2.6V-0.5a2.6 2.6 0 0 1 5.2 0V2.6l-.9-.7-.9.7-.9-.7-.9.7-.9-.7z" fill="#F4F1FA" stroke="#4A3A66" stroke-width=".4"/><circle cx="-.9" cy="-.4" r=".45" fill="#222"/><circle cx=".9" cy="-.4" r=".45" fill="#222"/></g>`;
   }
   const byNode={};
@@ -2525,7 +2556,7 @@ function renderGhosts(){
 }
 function sizeBoard(){
   const m=$("map"); const base=Math.min(Math.max((m.clientWidth-2)/260,1.4),3.4)*zoom;
-  svg.style.width=(VB[2]*base)+"px"; svg.style.height=(VB[3]*base)+"px"; svg.dataset.scale=base;
+  svg.style.width=(VB[2]*base)+"px"; svg.style.height=(VB[3]*base)+"px"; svg.dataset.scale=base; sceneLayout(true);
 }
 let destBack=0;
 function pingNode(id){
@@ -4495,7 +4526,7 @@ async function musPlay(k){
     if(MUS.cur===k&&MUS.src) return;
     const old=MUS.src, og=MUS.g;
     const s=BGM.ctx.createBufferSource(), g=BGM.ctx.createGain(); s.buffer=buf; s.loop=true; g.gain.value=0; s.connect(g); g.connect(BGM.gain); s.start();
-    MUS.src=s; MUS.g=g; MUS.cur=k;
+    MUS.src=s; MUS.g=g; MUS.cur=k; MUS.t0=BGM.ctx.currentTime; sceneKick();
     ramp(g,performance.now()<MUS.duckUntil?0.12:1,old?1.2:0.8);
     if(old){ ramp(og,0,1.2); setTimeout(()=>{ try{old.stop();}catch(e){} try{og.disconnect();}catch(e){} },1300); }
     musEvict(k);
@@ -4539,6 +4570,73 @@ $("bgmBtn").onclick=e=>{ e.stopPropagation(); bgmToggle(); };
 addEventListener("pointerdown",e=>{ if(BGM.on&&!MUS.src&&!(e.target.closest&&e.target.closest("#bgmBtn"))) bgmStart(); else if(SFX.on){ const c=actx(); if(c&&c.state!=="running") c.resume().catch(()=>{}); } },{capture:true,passive:true});
 document.addEventListener("visibilitychange",()=>{ if(!BGM.ctx) return; if(document.hidden) BGM.ctx.suspend().catch(()=>{}); else if(BGM.on||SFX.on) BGM.ctx.resume().catch(()=>{}); });
 bgmIcon();
+
+// ================= ของตกแต่งบนแผนที่ (เด้งตามเพลง) =================
+// ต้นไม้ เนินเขา ตึก เมฆ วาดบน canvas ที่ครอบเฉพาะส่วนที่มองเห็น แยกจาก svg หมากกับช่องจะได้ไม่ต้องวาดใหม่ทุกเฟรม
+// BEATS: จังหวะของแต่ละเพลง วัดจากไฟล์เพลงจริง เก็บเป็นระยะห่างทีละจังหวะ (ฐาน 36 สองหลัก หน่วย 1/100 วินาที) เปลี่ยนไฟล์เพลงต้องวัดใหม่ด้วย tools/map_art/beats.py
+const BEATS={main:"051b1s1r1s1q1r1j1p211t1r1s1r1r1s1s1s1r1s1q1s1r1q1s1s1r1s1q1t1q1r1r1u1q1s1s1r1q1s1r1s1s1p1s1s1s1q1v1p1s1r1r1r1r1s1s1q1s1r1s1s1q1s1s1r1q1s1s1r1q1s1s1s1s1r1t1p1s1r1t1r1r1r1r1r1s1r1s1r1r1s1r1s1q1s1s1r1s1q1r1s1s1r1r1s1s1r1q1t1s1r1s1p1s1r1s1r1r1s1r1s1q1s1r1s1s1q1s1s1r1s1q1s1r1s1s1q1s1r1s1s2b241q1s1u1s",
+  title:"0q1n2a21211s1m201s1z1m1s1m20201s1l1s1y1o201q1m1s1l1r1n1z211s1t1s1r1z1o1q201m1m1q1r1d1n1z1r1n2020201r1m20201z1s1m1s201m1y1r1m1s1l20211r1m1r201m1r1y1m1s1m1z20201d1q1m1z1s1m1z1r1k221q1m201z221z21201r1m1z201t1k1q1m1p1m1w1t",
+  ghost:"0h1q1n1p1o1n1n1o1o1o1p1o1n1p1n1o1q1n1n1p1o1n1q1n1n1n1p1n1p1o1o1o1p1n1o1p1o1n1p1n1o1n1p1o1n1p1o1o1o1o1o1o1o1o1p1n1n1p1o1n1p1o1n1o1p1n1o1p1o1n1p1n1o1p1o1m1o1p1o1n1q1n1p1n1p1o1o1n1o1p1o1n1p1n1o1p1n1o1p1o1n1p1o1n1p1n1p1p1n1n1p1o1n1o1p1n1o1o1o1n1p1o1o1p1o1q1n1n1n1p1o1n1p1n1o1p1o1n1o1p1o1m1p1p1n1o1p1n1q1n",
+  last:"0l151412141313131413151214131412131414141313131513141215131214131415131214131513141313131413141313141314131413141215141314131315121413131512141512131413141314141412141215121314131513141314121512141214141314131413131314131414141314131413151213141215121413151212141314131413141314131214131413141314131413141314131413121512141413131214121413141213141314151113141314131214131413131314131314131313141213141215121413141314121215121412131316141414",
+  ending:"0c302f2e292d2f2l262e2a1z292b252n2c2l2s2d2x2a2e2p2o2h2d2229292e2b2b2d2b2c2c2d2c2b2d2c2b2d2a2e2b2d2c2c2c2b2d2b2g292a2e2c2h292b2b2c2c2b2d2a2e2c2a2c2d2b2d2d292c2a2l2o2d2c2e2a2d2b2c2d2c2b2d2c2c2d2b2d2d2b2c2d2b2c2d2b2d2c2c2e2d292c2d2e2a2d2b2c2c2c2d2a2e2c2d2b2d2c2b2d2a2d2d2c2c2d2c2c2c2c2c2c2d2b2d2e2a2d2c2g232t2o2f2a2c2b2b2e2c2d2c2d2a2d2c2c2c2e2a2e2b2c2d2d2b2e2b2d2c2d2a2d2c2d2c2d2b2c2d2c2j2a2g2d2d2e2f2e2e2e2e2f2f2f2f2g2h2m2g2g2l2n2i2n2l2j27272i2p2p2b262j2d272d282c2b2d2g2j"};
+for(const k in BEATS){ let t=0; BEATS[k]=BEATS[k].match(/../g).map(v=>(t+=parseInt(v,36))/100); }
+// ท่าเต้นของแต่ละชนิด: [ยืดหด, โยกซ้ายขวา] · วัด เจดีย์ พระพุทธรูป และภูเขาอยู่นิ่ง
+const MOVES={pine:[.1,.11],tree:[.12,.08],palm:[.07,.16],bush:[.18,0],hill:[.13,0],hillS:[.17,0],karst:[.05,0],rock:[.08,0],rice:[0,.14],hut:[.1,0],
+  bowl:[.14,.06],mask:[.12,.09],naga:[.1,.1],dino:[.11,.05],elephant:[.12,.04],candle:[.07,.05],durian:[.14,.07],beach:[.05,.08]};
+const SCENE={cv:$("scene"),img:null,sheet:null,sk:"",vis:[],amp:0,raf:0,last:0,skip:false,half:false,slow:0,cap:2,box:null};
+// ตำแหน่งในเพลงนับเป็นจังหวะ (ทศนิยม = อยู่ระหว่างจังหวะ) ไม่มีเพลงคืน null
+function beatNow(){
+  const b=BEATS[MUS.cur]; if(!BGM.on||!MUS.src||!b||BGM.ctx.state!=="running") return null;
+  const len=MUS.src.buffer.duration, t=((BGM.ctx.currentTime-MUS.t0-(BGM.ctx.outputLatency||0))%len+len)%len;
+  let lo=0,hi=b.length; while(lo<hi){ const m=(lo+hi)>>1; if(b[m]<=t) lo=m+1; else hi=m; }
+  const a=lo?b[lo-1]:b[b.length-1]-len, z=lo<b.length?b[lo]:b[0]+len; return (lo?lo-1:-1)+(t-a)/(z-a);
+}
+// วางผืน canvas ให้คลุมจอบวกขอบเผื่อเลื่อน แล้วคัดเฉพาะของที่อยู่ในนั้น
+function sceneLayout(force){
+  const m=$("map"), k=+svg.dataset.scale||0, s=SCENE; if(!k||!m.clientWidth||!s.img) return;
+  const cw=m.clientWidth,ch=m.clientHeight,W=VB[2]*k,H=VB[3]*k,off=svg.parentNode.offsetLeft,x=m.scrollLeft-off,y=m.scrollTop,b=s.box;
+  if(!force&&b&&(x>=b[0]||b[0]<=0)&&(y>=b[1]||b[1]<=0)&&(x+cw<=b[2]||b[2]>=W)&&(y+ch<=b[3]||b[3]>=H)) return;
+  const mx=cw*.15,my=ch*.15,x0=Math.max(0,Math.floor(x-mx)),y0=Math.max(0,Math.floor(y-my)),x1=Math.min(W,Math.ceil(x+cw+mx)),y1=Math.min(H,Math.ceil(y+ch+my)); if(x1<=x0||y1<=y0) return;
+  const px=Math.min(devicePixelRatio||1,s.cap,Math.sqrt(3.5e6/((x1-x0)*(y1-y0)))), u=k*px, w=Math.round((x1-x0)*px), h=Math.round((y1-y0)*px), c=s.cv;
+  if(c.width!==w||c.height!==h){ c.width=w; c.height=h; c.style.width=(x1-x0)+"px"; c.style.height=(y1-y0)+"px"; }
+  c.style.transform=`translate(${x0}px,${y0}px)`; s.box=[x0,y0,x1,y1]; s.u=u;
+  // ย่อแผ่นภาพให้พอดีขนาดที่ใช้จริงครั้งเดียว และทำให้มืดในโหมดกลางคืน
+  const night=+getComputedStyle(document.documentElement).getPropertyValue("--night")||0, key=u.toFixed(3)+night;
+  if(s.sk!==key){ s.sk=key; const t=s.sheet=document.createElement("canvas"); t.width=Math.ceil(SCENERY.w*u); t.height=Math.ceil(SCENERY.h*u); const g=t.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(s.img,0,0,SCENERY.w*u,SCENERY.h*u);
+    if(night){ g.globalCompositeOperation="source-atop"; g.globalAlpha=night; g.fillStyle="#071327"; g.fillRect(0,0,t.width,t.height); } }
+  const names=Object.keys(SCENERY.k), ox=VB[0]+x0/k, oy=VB[1]+y0/k, ex=VB[0]+x1/k, ey=VB[1]+y1/k;
+  s.vis=SCENERY.i.filter(([,x,y])=>x>ox-24&&x<ex+24&&y>oy-26&&y<ey+44).map(([n,x,y,z],i)=>({n:names[n],r:SCENERY.k[names[n]],x:(x-ox)*u,y:(y-oy)*u,z,i}));
+  sceneDraw(beatNow());
+}
+function sceneDraw(b){
+  const s=SCENE,g=s.cv.getContext("2d"),u=s.u,A=b===null?0:s.amp; if(!s.sheet) return;
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,s.cv.width,s.cv.height);
+  const f=b===null?0:b-Math.floor(b), sq=Math.cos(2*Math.PI*Math.pow(f,.8))*A, sway=b===null?0:Math.cos(Math.PI*b)*A;   // ยุบตรงจังหวะ แล้วยืดขึ้นก่อนจังหวะถัดไป
+  for(const o of s.vis){
+    const [ax,ay,w,h,bx,by]=o.r, m=MOVES[o.n], z=o.z; let sy=1,k=0,r=0,dx=0,dy=0;
+    if(m){ sy=1-m[0]*sq; k=-m[1]*sway; }
+    else if(o.n==="cloud") dx=2.2*u*sway*(o.i%2?1:-1);
+    else if(o.n==="boat"){ r=.09*sway; dy=-1.2*u*sq; }
+    else if(o.n==="bird"){ sy=1-.35*sq; dy=1.5*u*sq; }
+    else if(o.n==="blade") r=b===null?0:(Math.floor(b)+f*f*(3-2*f))*Math.PI/6;
+    const sx=(1+(1-sy)*.6)*z, c=Math.cos(r), n=Math.sin(r); sy*=z;
+    g.setTransform(sx*c,sx*n,k*sy-n*sy,c*sy,o.x+dx,o.y+dy);
+    g.drawImage(s.sheet,ax*u,ay*u,w*u,h*u,bx*u,by*u,w*u,h*u);
+  }
+}
+function sceneTick(t){
+  const s=SCENE,b=reduced()?null:beatNow(),dt=Math.min(100,t-s.last||16); s.last=t; s.raf=0;
+  if(b===null&&s.amp<.02){ s.amp=0; sceneDraw(null); return; }   // เพลงหยุด: หยุดวาด ไม่กินแบต
+  s.amp+=((b===null?0:1)-s.amp)*Math.min(1,dt/220); if(b!==null) s.beat=b;
+  s.slow+=((dt>24?1:0)-s.slow)*.03; 
+  if(s.slow>.6){ s.slow=0; if(s.cap>1.4){ s.cap=1.4; sceneLayout(true); } else s.half=true; }   // เครื่องช้า: ลดความละเอียดก่อน แล้วค่อยวาดเฟรมเว้นเฟรม
+  s.skip=s.half&&!s.skip; if(!s.skip) sceneDraw(b===null?s.beat:b);
+  s.raf=requestAnimationFrame(sceneTick);
+}
+function sceneKick(){ if(!SCENE.raf&&SCENE.img&&!reduced()) SCENE.raf=requestAnimationFrame(sceneTick); }
+(function(){ const im=new Image(); im.onload=()=>{ SCENE.img=im; sceneLayout(true); sceneKick(); }; im.src="map/scenery.webp";
+  $("map").addEventListener("scroll",()=>sceneLayout(false),{passive:true});
+  new ResizeObserver(()=>sceneLayout(true)).observe($("map")); matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>sceneLayout(true)); })();
 
 // ================= SFX =================
 // เสียงเอฟเฟกต์สังเคราะห์ด้วย Web Audio ทั้งหมด ไม่ต้องโหลดไฟล์
