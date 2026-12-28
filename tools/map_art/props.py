@@ -105,7 +105,7 @@ def main():
         if kind == "mount":             # แยกเมฆออกให้เกมเลื่อนเอง: เฟรมแรกเมฆอยู่ซ้าย เฟรมสุดท้ายเมฆอยู่ขวา ต่อครึ่งที่ไม่มีเมฆเข้าด้วยกัน
             (_, first, ax, ay), (_, last, bx, by) = parts[0], parts[3]
             clean = first.copy()
-            clean[:, :ax - 25] = np.roll(last, (ay - by, ax - bx), axis=(0, 1))[:, :ax - 25]
+            clean[:, :ax - 90] = np.roll(last, (ay - by + 1, ax - bx), axis=(0, 1))[:, :ax - 90]
             over, cx, cy = parts[2][1], 971, 906
             lab, _ = nd.label(over[..., :3].min(2) > 225)
             body = nd.binary_dilation(nd.binary_fill_holes(lab == lab[cy, cx]), iterations=6)
