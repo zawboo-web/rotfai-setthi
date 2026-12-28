@@ -4625,7 +4625,7 @@ function sceneDraw(b){
     else if(o.n==="blade") r=b===null?0:(Math.floor(b)+f*f*(3-2*f))*Math.PI/6;
     const sx=(1+(1-sy)*.6)*z, c=Math.cos(r), n=Math.sin(r); sy*=z;
     g.setTransform(sx*c,sx*n,k*sy-n*sy,c*sy,o.x+dx,o.y+dy);
-    if(o.a){ g.scale(u,u); ANIMALS.draw(g,o.a,s.night); continue; }
+    if(o.a){ g.scale(u,u); ANIMALS.draw(g,o.a,s.night,u); continue; }
     g.drawImage(s.sheet,ax*u,ay*u,w*u,h*u,bx*u,by*u,w*u,h*u);
   }
 }
@@ -4641,7 +4641,7 @@ function sceneTick(t){
   sceneKick();
 }
 function sceneKick(){ if(!SCENE.raf&&SCENE.img&&!reduced()) SCENE.raf=requestAnimationFrame(sceneTick); }
-(function(){ const im=new Image(); im.onload=()=>{ SCENE.img=im; sceneLayout(true); sceneKick(); }; im.src="map/scenery.webp";
+(function(){ const im=new Image(); im.onload=()=>{ SCENE.img=im; sceneLayout(true); sceneKick(); }; im.src="map/scenery.webp"; ANIMALS.load(()=>sceneLayout(true));
   $("map").addEventListener("scroll",()=>sceneLayout(false),{passive:true});
   new ResizeObserver(()=>sceneLayout(true)).observe($("map")); matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>sceneLayout(true)); })();
 
