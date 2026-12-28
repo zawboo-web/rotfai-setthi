@@ -15,7 +15,7 @@
 :root{
   --bg:#E7ECE4; --surface:#FFFFFF; --surface-2:#F3F6F1; --ink:#17232B; --muted:#5A6A6E; --line:#CBD4CC;
   --rail:#1F4E9C; --accent:#F2B705; --accent-ink:#2B2100; --bus:#9AA29A; --new:#E2711D;
-  --plus:#2F6FDE; --minus:#D94335; --card:#E0A800; --field-n:#DFEBD8; --field-c:#EFEADB; --field-e:#DCEAF0; --sea:#58BCE0; --night:0; --hwy:#E3CB93; --field-ne:#F4E4D8; --lbl-ne:#B0705E; --field-s:#DCEFE7; --lbl-s:#3E8C78; --field-w:#E9E3EF; --lbl-e:#4E86A0; --lbl-w:#8670A0;
+  --plus:#2F6FDE; --minus:#D94335; --card:#E0A800; --field-n:#DFEBD8; --field-c:#EFEADB; --field-e:#DCEAF0; --sea:#4F88B8; --night:0; --hwy:#E3CB93; --field-ne:#F4E4D8; --lbl-ne:#B0705E; --field-s:#DCEFE7; --lbl-s:#3E8C78; --field-w:#E9E3EF; --lbl-e:#4E86A0; --lbl-w:#8670A0;
   --shadow:0 10px 30px rgba(20,35,40,.18);
   --font-d:'Mitr','Sukhumvit Set',Thonburi,'Noto Sans Thai','Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;
   --font-b:'IBM Plex Sans Thai','Sukhumvit Set',Thonburi,'Noto Sans Thai','Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;
@@ -54,7 +54,7 @@ button:focus-visible,input:focus-visible,[data-node]:focus-visible{outline:3px s
 .stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
 .mapwrap{flex:1;min-height:180px;position:relative}
 .map{position:absolute;inset:0;overflow:auto;border-radius:16px;background:var(--sea);border:1px solid var(--line);overscroll-behavior:contain}
-.sheet{position:relative;width:max-content;margin:0 auto}.sheet svg{display:block}#land{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#board{position:relative}
+.sheet{position:relative;width:max-content;margin:0 auto}.sheet svg{display:block}#land{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#board{position:relative}#scene{position:absolute;left:0;top:0;pointer-events:none}
 .zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:38px;height:38px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:20px;font-weight:600;box-shadow:var(--shadow)}
 .panel{flex:none;max-height:48%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:2px}
@@ -66,19 +66,16 @@ button:focus-visible,input:focus-visible,[data-node]:focus-visible{outline:3px s
 /* board svg */
 .stn-face{fill:#fff}
 .stn-num{font-family:var(--font-d);font-weight:600;font-size:6px;fill:#17232B}
-.stn-name{font-family:var(--font-d);font-weight:600;font-size:7px;fill:#17232B;stroke:#FFFDF2;stroke-width:2.2px;stroke-linejoin:round;paint-order:stroke}
-.reg-name{font-family:var(--font-d);font-weight:600;font-size:11px;text-anchor:middle;stroke:#FFFDF2;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;opacity:.95}
-.sea-name{font-family:var(--font-d);font-weight:500;fill:#EFFBFF;letter-spacing:.6px;opacity:.95}
+.stn-name{font-family:var(--font-d);font-weight:600;font-size:7px;fill:#1C2B25;stroke:#FFF7DC;stroke-width:2.4px;stroke-linejoin:round;paint-order:stroke}
+.reg-name{font-family:var(--font-d);font-weight:600;font-size:11px;text-anchor:middle;fill:#fff;stroke:#1C2B25;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;opacity:.95}
+.sea-name{font-family:var(--font-d);font-weight:500;fill:#D9EAF6;letter-spacing:.6px;opacity:.95}
 .new-name{font-family:var(--font-d);font-weight:600;font-size:5px;fill:#C8361E;stroke:#FFFDF2;stroke-width:1.6px;paint-order:stroke}
-.sq{stroke:#fff;stroke-width:1}.sq-sym{font-family:var(--font-d);font-size:7px;font-weight:700;text-anchor:middle}
+.sq{stroke:#1C2B25;stroke-width:.7}.sq-sym{font-family:var(--font-d);font-size:7px;font-weight:700;text-anchor:middle}
 .night{fill:#071327;opacity:var(--night);pointer-events:none}
 .ways{pointer-events:none}.ways path{fill:none;stroke-linecap:round}
-.way-sh{stroke:#1B2A12;stroke-width:6.6;opacity:.3;transform:translate(1.6px,1.8px)}
-.hwy-c{stroke:#7A5532;stroke-width:6.6}.hwy{stroke:#F3DDA6;stroke-width:5.2}.rail{stroke:#2C3E63;stroke-width:3}.ways .rail-l{stroke:#fff;stroke-width:1.6;stroke-dasharray:3.4 3.4;stroke-linecap:butt}
-.bus-c{stroke:#4C5660;stroke-width:5}.bus{stroke:#87929B;stroke-width:3.8}.ways .bus-l{stroke:#fff;stroke-width:.7;stroke-dasharray:2.6 2.2;stroke-linecap:butt}
-.road-c{stroke:#8A5C2C;stroke-width:4.4}.road{stroke:#F6D9A0;stroke-width:3.2}
+.pad{fill:#F1E3AE}.ways .way{stroke:#F1E3AE;stroke-width:3.6}.ways .rail-l{stroke:#6B5236;stroke-width:3;stroke-dasharray:1.1 2.6;stroke-linecap:butt}.ways .bus-l{stroke:#C9A95A;stroke-width:.8;stroke-dasharray:3 2.4;stroke-linecap:butt}
 .sea{stroke:#fff;stroke-width:1.7;stroke-dasharray:.1 3.6}.lane{stroke:#fff;stroke-width:1.8;stroke-dasharray:6 4.5;stroke-linecap:round;fill:none;opacity:.85}.phrai{font-size:46px;text-align:center;margin:2px 0 6px}
-.ways .fut{stroke:var(--new);stroke-width:2.8;stroke-dasharray:3 2;stroke-linecap:butt;opacity:.85}
+.ways .fut{stroke:var(--new);stroke-width:2.8;stroke-dasharray:1.1 2.6;stroke-linecap:butt;opacity:.85}
 .ways .fut-hwy{opacity:.6}
 svg.newrail .ways .fut{stroke-dasharray:none;opacity:1}svg.newrail .fut-hwy{opacity:1}
 svg.newrail .barrier{display:none}
@@ -429,7 +426,7 @@ table.rep th{font-size:12px;color:var(--muted);font-weight:600}
   </header>
   <main class="stage">
     <div class="mapwrap">
-      <div class="map" id="map"><div class="sheet"><svg id="land" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 22 400 1050"></svg></div></div>
+      <div class="map" id="map"><div class="sheet"><svg id="land" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><canvas id="scene" aria-hidden="true"></canvas><svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 22 400 1050"></svg></div></div>
       <div class="zoom"><button id="zin" aria-label="ซูมเข้า">+</button><button id="zout" aria-label="ซูมออก">−</button></div>
     </div>
     <aside class="panel" id="panel"></aside>
@@ -438,6 +435,7 @@ table.rep th{font-size:12px;color:var(--muted);font-weight:600}
 <div id="toasts" aria-live="polite"></div>
 <div class="modal-wrap" id="modalWrap" hidden><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 
+<script src="map/scenery.js"></script>
 <script>
 'use strict';
 // ================= I18N =================
@@ -2426,25 +2424,15 @@ function commit(){
 }
 
 // ================= ฉากแผนที่ =================
-// พื้นหลังเป็นภาพเรนเดอร์ 3 มิติใน map/ สร้างจาก tools/map3d (ภูเขา ป่า แลนด์มาร์กหลบช่องและถนนให้เอง)
-// ถ้าย้ายช่องหรือเพิ่มถนน ให้เรนเดอร์ใหม่ วิธีอยู่ใน tools/map3d/render.js · แผ่นดินที่วาดด้วย SVG ใช้แสดงระหว่างรอภาพโหลด
+// พื้นหลังนิ่งอยู่ใน map/land_*.webp ส่วนต้นไม้ เนินเขา และตึกวาดบน canvas (ดู SCENE) สร้างทั้งหมดจาก tools/map_art/draw.js
+// ถ้าย้ายช่องหรือเพิ่มถนน ให้รันสคริปต์นั้นใหม่ · แผ่นดินที่วาดด้วย SVG ใช้แสดงระหว่างรอภาพโหลด
 const LAND_TILES=6;
 const REG_COL={n:"#5E9E4A",ne:"#D08A2E",c:"#B59A2C",e:"#2C93A8",w:"#8A6BB0",s:"#1F9A7C"};
 const regKey=s=>SOUTH.has(s)?"s":ISAN.has(s)?"ne":NORTH.has(s)?"n":EAST.has(s)?"e":WEST.has(s)?"w":"c";
-// เส้นทางโค้ง: ช่องที่มีทางผ่านทางเดียวใช้ทิศเดียวกันทั้งสองฝั่ง เส้นจึงต่อเนื่อง
-function edgeCurves(){
-  const nb={}; for(const [a,b,k] of EDGES){ if(k==="sea"||k==="future") continue; (nb[a]=nb[a]||[]).push(b); (nb[b]=nb[b]||[]).push(a); }
-  const tan=(p,q)=>{ const P=NODES[p],Q=NODES[q],o=nb[p]&&nb[p].length===2&&nb[p].includes(q)?NODES[nb[p].find(x=>x!==q)]:P; let x=Q.x-o.x,y=Q.y-o.y; const l=Math.hypot(x,y)||1; return [x/l,y/l]; };
-  return EDGES.map(([a,b,k])=>{ const A=NODES[a],B=NODES[b],c=Math.hypot(A.x-B.x,A.y-B.y)/3,[ux,uy]=tan(a,b),[vx,vy]=tan(b,a);
-    return {k,p:[A.x,A.y,A.x+ux*c,A.y+uy*c,B.x+vx*c,B.y+vy*c,B.x,B.y]}; });
-}
-const curveD=p=>{const q=p.map(v=>+v.toFixed(1));return `M${q[0]} ${q[1]}C${q.slice(2).join(" ")}`;};
-const curveAt=(p,t)=>{const u=1-t,f=i=>u*u*u*p[i]+3*u*u*t*p[i+2]+3*u*t*t*p[i+4]+t*t*t*p[i+6];return [f(0),f(1)];};
+const edgeLines=()=>EDGES.map(([a,b,k])=>({k,p:[NODES[a].x,NODES[a].y,NODES[b].x,NODES[b].y]}));
+const lineD=p=>`M${p[0]} ${p[1]}L${p[2]} ${p[3]}`;
 const laneMid=(a,b)=>[(NODES[a].x+NODES[b].x)/2+18,(NODES[a].y+NODES[b].y)/2-6];
 const ringsOf=d=>d.split("M").filter(Boolean).map(r=>r.replace("Z","").split("L").map(p=>p.trim().split(/\s+/).map(Number)));
-// ทำขอบเขตภาคให้คดเคี้ยวแทนเส้นตรง
-const wobble=d=>"M"+ringsOf(d)[0].map((p,i,r)=>{const q=r[(i+1)%r.length],n=Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/12));
-  return Array.from({length:n},(_,k)=>{const x=p[0]+(q[0]-p[0])*k/n,y=p[1]+(q[1]-p[1])*k/n;return (x+5*Math.sin(y/17)+3*Math.sin(y/7+x/31)).toFixed(0)+" "+(y+5*Math.sin(x/19)+3*Math.sin(x/8+y/29)).toFixed(0);}).join("L");}).join("L")+"Z";
 const LBL_FS=7;
 function labelBox(id){   // กรอบป้ายชื่อเมือง + จุดเจ้าของกิจการ
   const n=NODES[id], s=stN(id), w=LANG==="ja"?s.length*LBL_FS:LANG==="en"?s.length*3.7:s.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,"").length*4.4;
@@ -2456,31 +2444,19 @@ const SEA_LBL=[[480,1140,"อ่าวไทย"],[82,1345,"ทะเลอั�
 const svg=$("board"), landSvg=$("land");
 function buildBoard(){
   svg.setAttribute("viewBox",VB.join(" ")); landSvg.setAttribute("viewBox",VB.join(" "));
-  const RG=GEO.regions, LB=GEO.labels, curves=edgeCurves(), full=`x="${VB[0]-50}" y="${VB[1]-50}" width="${VB[2]+100}" height="${VB[3]+100}"`;
-  let h=`<defs><clipPath id="thaiClip"><path d="${GEO.thai}"/></clipPath><path id="thaiP" d="${GEO.thai}"/><path id="nbP" d="${LAND.nb}"/>`
-    +`<linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58BCE0"/><stop offset="1" stop-color="#2F8FCB"/></linearGradient></defs>`;
-  // ทะเล น้ำตื้นไล่ระดับ และเพื่อนบ้าน
-  h+=`<rect ${full} fill="url(#seaG)"/><g fill="none" stroke-linejoin="round" stroke="#A6EAE6">${[[46,.22],[28,.3],[13,.55]].map(([w,o])=>`<g stroke-width="${w}" opacity="${o}"><use href="#nbP"/><use href="#thaiP"/></g>`).join("")}</g>`
-    +`<use href="#nbP" fill="#D8D3B4" stroke="#F6EFD2" stroke-width="2"/><path d="${LAND.nbLines}" fill="none" stroke="#B4AC86" stroke-width="1.4" stroke-dasharray="5 3"/>`;
-  // แผ่นดินไทย: เงา ขอบหนา สีรายภาค
-  const soft=(k,c)=>`<path d="${wobble(RG[k])}" fill="${c}" stroke="${c}" stroke-width="9" stroke-opacity=".45" stroke-linejoin="round"/>`;
-  h+=`<use href="#thaiP" y="11" fill="#0E3A52" opacity=".22"/><use href="#thaiP" y="6" fill="#A9783F" stroke="#8A5E2E" stroke-width="1.6"/>`
-    +`<g clip-path="url(#thaiClip)"><use href="#thaiP" fill="#DCE58C"/>${soft("n","#A9D27C")}${soft("ne","#F1D488")}${soft("e","#A5DDB4")}${soft("w","#BFD089")}${soft("s","#93D3A0")}`
-    +`<use href="#thaiP" fill="none" stroke="#FFF3C9" stroke-width="9" opacity=".75"/></g><use href="#thaiP" fill="none" stroke="#FFFBEA" stroke-width="1.8" stroke-linejoin="round"/>`;
-  for(const id of ISLANDS){const n=NODES[id];h+=`<ellipse cx="${n.x}" cy="${n.y}" rx="17" ry="14" fill="#A6EAE6" opacity=".6"/><ellipse cx="${n.x}" cy="${n.y+3}" rx="12.5" ry="10" fill="#A9783F"/><ellipse cx="${n.x}" cy="${n.y}" rx="12.5" ry="10" fill="#93D3A0" stroke="#FFF3C9" stroke-width="2"/>`;}
-  h+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${LAND.small}" stroke="#4BA6D8" stroke-width="2"/><path d="${LAND.big}" stroke="#4BA6D8" stroke-width="3.6"/><path d="${LAND.big}" stroke="#9ADCF2" stroke-width="1.4"/></g>`;
+  const LB=GEO.labels, lines=edgeLines(), full=`x="${VB[0]-50}" y="${VB[1]-50}" width="${VB[2]+100}" height="${VB[3]+100}"`;
+  let h=`<rect ${full} fill="#4F88B8"/><path d="${LAND.nb}" fill="#C6C3A0"/><path d="${GEO.thai}" fill="#5BA871" stroke="#1C2B25" stroke-width=".9"/><g fill="none" stroke="#5FA3D0" stroke-linejoin="round"><path d="${LAND.small}" stroke-width="2"/><path d="${LAND.big}" stroke-width="3.6"/></g>`;
   for(let i=0;i<LAND_TILES;i++){ const a=Math.round(VB[3]*i/LAND_TILES), b=Math.round(VB[3]*(i+1)/LAND_TILES); h+=`<image href="map/land_${i}.webp" x="${VB[0]}" y="${VB[1]+a}" width="${VB[2]}" height="${b-a+(i<LAND_TILES-1?.4:0)}" preserveAspectRatio="none"/>`; }
-  h+=`<g transform="translate(${COMPASS.join()})"><circle r="25" fill="#FFF8E3" opacity=".9" stroke="#B98A3C" stroke-width="1.6"/><circle r="21" fill="none" stroke="#B98A3C" stroke-width=".6"/><path d="M0-19L4-4 19 0 4 4 0 19-4 4-19 0-4-4z" fill="#E9C46A" stroke="#8A5E2E" stroke-width=".6" stroke-linejoin="round"/><path d="M0-19L4-4 0 0-4-4z" fill="#D94335"/><text y="-28" text-anchor="middle" font-size="9" class="sea-name">N</text></g>`;
+  h+=`<g transform="translate(${COMPASS.join()})"><circle r="25" fill="#FFF8E3" opacity=".9" stroke="#1C2B25" stroke-width=".8"/><circle r="21" fill="none" stroke="#B98A3C" stroke-width=".6"/><path d="M0-19L4-4 19 0 4 4 0 19-4 4-19 0-4-4z" fill="#E9C46A" stroke="#8A5E2E" stroke-width=".6" stroke-linejoin="round"/><path d="M0-19L4-4 0 0-4-4z" fill="#D94335"/><text y="-28" text-anchor="middle" font-size="9" class="sea-name">N</text></g>`;
   h+=`<rect class="night" ${full}/>`;
-  const RL=(k,txt)=>`<text class="reg-name" x="${LB[k][0]}" y="${LB[k][1]}" fill="${REG_COL[k]}">${T(txt)}</text>`;
+  const RL=(k,txt)=>`<text class="reg-name" x="${LB[k][0]}" y="${LB[k][1]}">${T(txt)}</text>`;
   h+=RL("n","ภาคเหนือ")+RL("ne","ภาคตะวันออกเฉียงเหนือ")+RL("c","ภาคกลาง")+RL("e","ภาคตะวันออก")+RL("w","ภาคตะวันตก")+RL("s","ภาคใต้")
     +SEA_LBL.map(([x,y,t])=>`<text class="sea-name" x="${x}" y="${y}" text-anchor="middle" font-size="13">${T(t)}</text>`).join("");
   for(const [a,b] of SEA_LANES){ const A=NODES[a],B=NODES[b],[mx,my]=laneMid(a,b), x=(A.x+2*mx+B.x)/4,y=(A.y+2*my+B.y)/4;
     h+=`<path class="lane" d="M${A.x} ${A.y}Q${mx} ${my} ${B.x} ${B.y}"/><g transform="translate(${x},${y})"><path d="M-9 0H9L6.6 5H-7z" fill="#fff" stroke="#23405C" stroke-width=".7" stroke-linejoin="round"/><path d="M-6 0V-3.6H4.6V0zM-4-3.6V-6.4H2.4V-3.6z" fill="#FFE2B8" stroke="#23405C" stroke-width=".6"/><path d="M-1.6-6.4V-9.4H1V-6.4z" fill="#D94335" stroke="#23405C" stroke-width=".5"/><path d="M-8.6 2.2H8" stroke="#D94335" stroke-width="1"/></g>`; }
-  // ถนนและราง: วาดขอบทั้งหมดก่อน แล้วทับด้วยผิว ทางแยกจึงต่อเนียน
-  const layer=(cls,ks)=>curves.filter(c=>ks.includes(c.k)).map(c=>`<path class="${cls}${c.k==="future"?" fut-hwy":""}" d="${curveD(c.p)}"/>`).join("");
-  h+=`<g class="ways">`+layer("sea",["sea"])+layer("way-sh",["rail","bus","road","future"])+layer("road-c",["road"])+layer("bus-c",["bus"])+layer("hwy-c",["rail","future"])
-    +layer("road",["road"])+layer("bus",["bus"])+layer("bus-l",["bus"])+layer("hwy",["rail","future"])+layer("rail",["rail"])+layer("rail-l",["rail"])+layer("fut",["future"])+`</g>`;
+  // ถนนสีครีม ทางรถไฟมีหมอนรอง ทางรถเมล์มีเส้นประ
+  const layer=(cls,ks)=>lines.filter(c=>ks.includes(c.k)).map(c=>`<path class="${cls}${c.k==="future"?" fut-hwy":""}" d="${lineD(c.p)}"/>`).join("");
+  h+=`<g class="ways">`+layer("sea",["sea"])+layer("way",["road","bus","rail","future"])+layer("bus-l",["bus"])+layer("rail-l",["rail"])+layer("fut",["future"])+`</g>`;
   // พื้นหลังอยู่คนละ svg กับช่องและหมาก หมากขยับแล้วเบราว์เซอร์ไม่ต้องวาดฉากใหม่
   landSvg.innerHTML=h; h="";
   h+=`<g class="barrier" transform="translate(${(NODES.DNC.x+NODES.f1.x)/2},${(NODES.DNC.y+NODES.f1.y)/2})"><rect x="-1.6" y="-5" width="3.2" height="10" fill="#fff" stroke="#C8361E" stroke-width=".6"/><path d="M-1.6 -3l3.2 -2M-1.6 0l3.2 -2M-1.6 3l3.2 -2M-1.6 5.8l3.2 -2" stroke="#C8361E" stroke-width=".9"/></g>`;
@@ -2490,7 +2466,7 @@ function buildBoard(){
   for(const [id,n] of Object.entries(NODES)){
     if(n.t==="st"||n.t==="jn"){
       const col=n.t==="jn"?"#E0A800":REG_COL[regKey(id)], r=LABEL_R.has(id), d=r?1:-1, up=LABEL_UP.has(id), dn=LABEL_DN.has(id), ty0=up?n.y+6:n.y-7.4, by=dn?n.y-7.4:n.y+7;   // ป้ายอยู่ข้างไหน ไอคอนหลบไปอีกข้าง
-      h+=`<ellipse cx="${n.x}" cy="${n.y+2.2}" rx="7.6" ry="7.2" fill="#10261C" opacity=".35"/><circle cx="${n.x}" cy="${n.y}" r="7.3" fill="#fff"/><circle cx="${n.x}" cy="${n.y}" r="6.3" fill="${col}"/><circle class="stn-face" cx="${n.x}" cy="${n.y}" r="4.5"/>`;
+      h+=`<circle class="pad" cx="${n.x}" cy="${n.y}" r="8"/><circle cx="${n.x}" cy="${n.y}" r="6.3" fill="${col}" stroke="#1C2B25" stroke-width=".65"/><circle class="stn-face" cx="${n.x}" cy="${n.y}" r="4.5"/>`;
       h+=`<text class="stn-num" x="${n.x}" y="${n.y+2.1}" text-anchor="middle">${n.t==="jn"?"?":PROPS_AT(id).length}</text>`;
       const nm=stN(id), est=LANG==="th"?0:nm.length*(LANG==="ja"?LBL_FS:3.7);
       if(LABEL_UP.has(id)||LABEL_DN.has(id)){ const ty=LABEL_UP.has(id)?n.y-10:n.y+14, av=46;
@@ -2503,9 +2479,8 @@ function buildBoard(){
       if(TEMPLES.has(id)) names+=badge(n.x-(up?8:6.4)*d,ty0,"#fff",`<path d="M0-2.8L.6-.8Q1.8-.2 1.8 1H-1.8Q-1.8-.2-.6-.8zM-2.3 1H2.3V2H-2.3z" fill="#D9A400" stroke="#7A5A00" stroke-width=".35" stroke-linejoin="round"/>`,"วัด: แก้คำสาปได้");
       names+=`<circle class="stn-hit" data-stn="${id}" cx="${n.x}" cy="${n.y}" r="8"/>`;
     } else {
-      const small=n.t==="g", s=small?6:7.8, x=n.x-s/2, y=n.y-s/2, rx=small?3:2.2;
-      h+=`<rect x="${x}" y="${y+1.5}" width="${s}" height="${s}" rx="${rx}" fill="#10261C" opacity=".4"/><rect class="sq" x="${x}" y="${y}" width="${s}" height="${s}" rx="${rx}" fill="${SQ_COL[n.t]}"/>`;
-      if(!small) h+=`<path d="M${x+2} ${y+1.5}H${x+s-2}" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".5"/>`;
+      const v=n.t==="g"?4.4:6.6, w=v*1.2;
+      h+=`<rect class="pad" x="${n.x-w/2-1.3}" y="${n.y-v/2-1.3}" width="${w+2.6}" height="${v+2.6}" rx="${v*.5+.6}"/><rect class="sq" x="${n.x-w/2}" y="${n.y-v/2}" width="${w}" height="${v}" rx="${v*.42}" fill="${SQ_COL[n.t]}"/>`;
       if(SQ_SYM[n.t]) h+=`<text class="sq-sym" x="${n.x}" y="${n.y+2.3}" fill="${n.t==="y"?"#2B2100":"#fff"}">${SQ_SYM[n.t]}</text>`;
       h+=`<circle class="sq-hit" data-sq="${id}" cx="${n.x}" cy="${n.y}" r="5.5"/>`;
     }
@@ -2578,7 +2553,7 @@ function renderGhosts(){
 }
 function sizeBoard(){
   const m=$("map"); const base=Math.min(Math.max((m.clientWidth-2)/260,1.4),3.4)*zoom;
-  svg.style.width=(VB[2]*base)+"px"; svg.style.height=(VB[3]*base)+"px"; svg.dataset.scale=base;
+  svg.style.width=(VB[2]*base)+"px"; svg.style.height=(VB[3]*base)+"px"; svg.dataset.scale=base; sceneLayout(true);
 }
 let destBack=0;
 function pingNode(id){
@@ -4537,7 +4512,7 @@ async function musPlay(k){
     if(MUS.cur===k&&MUS.src) return;
     const old=MUS.src, og=MUS.g;
     const s=BGM.ctx.createBufferSource(), g=BGM.ctx.createGain(); s.buffer=buf; s.loop=true; g.gain.value=0; s.connect(g); g.connect(BGM.gain); s.start();
-    MUS.src=s; MUS.g=g; MUS.cur=k;
+    MUS.src=s; MUS.g=g; MUS.cur=k; MUS.t0=BGM.ctx.currentTime; sceneKick();
     ramp(g,performance.now()<MUS.duckUntil?0.12:1,old?1.2:0.8);
     if(old){ ramp(og,0,1.2); setTimeout(()=>{ try{old.stop();}catch(e){} try{og.disconnect();}catch(e){} },1300); }
     musEvict(k);
@@ -4581,6 +4556,73 @@ $("bgmBtn").onclick=e=>{ e.stopPropagation(); bgmToggle(); };
 addEventListener("pointerdown",e=>{ if(BGM.on&&!MUS.src&&!(e.target.closest&&e.target.closest("#bgmBtn"))) bgmStart(); else if(SFX.on){ const c=actx(); if(c&&c.state!=="running") c.resume().catch(()=>{}); } },{capture:true,passive:true});
 document.addEventListener("visibilitychange",()=>{ if(!BGM.ctx) return; if(document.hidden) BGM.ctx.suspend().catch(()=>{}); else if(BGM.on||SFX.on) BGM.ctx.resume().catch(()=>{}); });
 bgmIcon();
+
+// ================= ของตกแต่งบนแผนที่ (เด้งตามเพลง) =================
+// ต้นไม้ เนินเขา ตึก เมฆ วาดบน canvas ที่ครอบเฉพาะส่วนที่มองเห็น แยกจาก svg หมากกับช่องจะได้ไม่ต้องวาดใหม่ทุกเฟรม
+// BEATS: จังหวะของแต่ละเพลง วัดจากไฟล์เพลงจริง เก็บเป็นระยะห่างทีละจังหวะ (ฐาน 36 สองหลัก หน่วย 1/100 วินาที) เปลี่ยนไฟล์เพลงต้องวัดใหม่ด้วย tools/map_art/beats.py
+const BEATS={main:"051b1s1r1s1q1r1j1p211t1r1s1r1r1s1s1s1r1s1q1s1r1q1s1s1r1s1q1t1q1r1r1u1q1s1s1r1q1s1r1s1s1p1s1s1s1q1v1p1s1r1r1r1r1s1s1q1s1r1s1s1q1s1s1r1q1s1s1r1q1s1s1s1s1r1t1p1s1r1t1r1r1r1r1r1s1r1s1r1r1s1r1s1q1s1s1r1s1q1r1s1s1r1r1s1s1r1q1t1s1r1s1p1s1r1s1r1r1s1r1s1q1s1r1s1s1q1s1s1r1s1q1s1r1s1s1q1s1r1s1s2b241q1s1u1s",
+  title:"0q1n2a21211s1m201s1z1m1s1m20201s1l1s1y1o201q1m1s1l1r1n1z211s1t1s1r1z1o1q201m1m1q1r1d1n1z1r1n2020201r1m20201z1s1m1s201m1y1r1m1s1l20211r1m1r201m1r1y1m1s1m1z20201d1q1m1z1s1m1z1r1k221q1m201z221z21201r1m1z201t1k1q1m1p1m1w1t",
+  ghost:"0h1q1n1p1o1n1n1o1o1o1p1o1n1p1n1o1q1n1n1p1o1n1q1n1n1n1p1n1p1o1o1o1p1n1o1p1o1n1p1n1o1n1p1o1n1p1o1o1o1o1o1o1o1o1p1n1n1p1o1n1p1o1n1o1p1n1o1p1o1n1p1n1o1p1o1m1o1p1o1n1q1n1p1n1p1o1o1n1o1p1o1n1p1n1o1p1n1o1p1o1n1p1o1n1p1n1p1p1n1n1p1o1n1o1p1n1o1o1o1n1p1o1o1p1o1q1n1n1n1p1o1n1p1n1o1p1o1n1o1p1o1m1p1p1n1o1p1n1q1n",
+  last:"0l151412141313131413151214131412131414141313131513141215131214131415131214131513141313131413141313141314131413141215141314131315121413131512141512131413141314141412141215121314131513141314121512141214141314131413131314131414141314131413151213141215121413151212141314131413141314131214131413141314131413141314131413121512141413131214121413141213141314151113141314131214131413131314131314131313141213141215121413141314121215121412131316141414",
+  ending:"0c302f2e292d2f2l262e2a1z292b252n2c2l2s2d2x2a2e2p2o2h2d2229292e2b2b2d2b2c2c2d2c2b2d2c2b2d2a2e2b2d2c2c2c2b2d2b2g292a2e2c2h292b2b2c2c2b2d2a2e2c2a2c2d2b2d2d292c2a2l2o2d2c2e2a2d2b2c2d2c2b2d2c2c2d2b2d2d2b2c2d2b2c2d2b2d2c2c2e2d292c2d2e2a2d2b2c2c2c2d2a2e2c2d2b2d2c2b2d2a2d2d2c2c2d2c2c2c2c2c2c2d2b2d2e2a2d2c2g232t2o2f2a2c2b2b2e2c2d2c2d2a2d2c2c2c2e2a2e2b2c2d2d2b2e2b2d2c2d2a2d2c2d2c2d2b2c2d2c2j2a2g2d2d2e2f2e2e2e2e2f2f2f2f2g2h2m2g2g2l2n2i2n2l2j27272i2p2p2b262j2d272d282c2b2d2g2j"};
+for(const k in BEATS){ let t=0; BEATS[k]=BEATS[k].match(/../g).map(v=>(t+=parseInt(v,36))/100); }
+// ท่าเต้นของแต่ละชนิด: [ยืดหด, โยกซ้ายขวา] · วัด เจดีย์ พระพุทธรูป และภูเขาอยู่นิ่ง
+const MOVES={pine:[.1,.11],tree:[.12,.08],palm:[.07,.16],bush:[.18,0],hill:[.13,0],hillS:[.17,0],karst:[.05,0],rock:[.08,0],rice:[0,.14],hut:[.1,0],
+  bowl:[.14,.06],mask:[.12,.09],naga:[.1,.1],dino:[.11,.05],elephant:[.12,.04],candle:[.07,.05],durian:[.14,.07],beach:[.05,.08]};
+const SCENE={cv:$("scene"),img:null,sheet:null,sk:"",vis:[],amp:0,raf:0,last:0,skip:false,half:false,slow:0,cap:2,box:null};
+// ตำแหน่งในเพลงนับเป็นจังหวะ (ทศนิยม = อยู่ระหว่างจังหวะ) ไม่มีเพลงคืน null
+function beatNow(){
+  const b=BEATS[MUS.cur]; if(!BGM.on||!MUS.src||!b||BGM.ctx.state!=="running") return null;
+  const len=MUS.src.buffer.duration, t=((BGM.ctx.currentTime-MUS.t0-(BGM.ctx.outputLatency||0))%len+len)%len;
+  let lo=0,hi=b.length; while(lo<hi){ const m=(lo+hi)>>1; if(b[m]<=t) lo=m+1; else hi=m; }
+  const a=lo?b[lo-1]:b[b.length-1]-len, z=lo<b.length?b[lo]:b[0]+len; return (lo?lo-1:-1)+(t-a)/(z-a);
+}
+// วางผืน canvas ให้คลุมจอบวกขอบเผื่อเลื่อน แล้วคัดเฉพาะของที่อยู่ในนั้น
+function sceneLayout(force){
+  const m=$("map"), k=+svg.dataset.scale||0, s=SCENE; if(!k||!m.clientWidth||!s.img) return;
+  const cw=m.clientWidth,ch=m.clientHeight,W=VB[2]*k,H=VB[3]*k,off=svg.parentNode.offsetLeft,x=m.scrollLeft-off,y=m.scrollTop,b=s.box;
+  if(!force&&b&&(x>=b[0]||b[0]<=0)&&(y>=b[1]||b[1]<=0)&&(x+cw<=b[2]||b[2]>=W)&&(y+ch<=b[3]||b[3]>=H)) return;
+  const mx=cw*.15,my=ch*.15,x0=Math.max(0,Math.floor(x-mx)),y0=Math.max(0,Math.floor(y-my)),x1=Math.min(W,Math.ceil(x+cw+mx)),y1=Math.min(H,Math.ceil(y+ch+my)); if(x1<=x0||y1<=y0) return;
+  const px=Math.min(devicePixelRatio||1,s.cap,Math.sqrt(3.5e6/((x1-x0)*(y1-y0)))), u=k*px, w=Math.round((x1-x0)*px), h=Math.round((y1-y0)*px), c=s.cv;
+  if(c.width!==w||c.height!==h){ c.width=w; c.height=h; c.style.width=(x1-x0)+"px"; c.style.height=(y1-y0)+"px"; }
+  c.style.transform=`translate(${x0}px,${y0}px)`; s.box=[x0,y0,x1,y1]; s.u=u;
+  // ย่อแผ่นภาพให้พอดีขนาดที่ใช้จริงครั้งเดียว และทำให้มืดในโหมดกลางคืน
+  const night=+getComputedStyle(document.documentElement).getPropertyValue("--night")||0, key=u.toFixed(3)+night;
+  if(s.sk!==key){ s.sk=key; const t=s.sheet=document.createElement("canvas"); t.width=Math.ceil(SCENERY.w*u); t.height=Math.ceil(SCENERY.h*u); const g=t.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(s.img,0,0,SCENERY.w*u,SCENERY.h*u);
+    if(night){ g.globalCompositeOperation="source-atop"; g.globalAlpha=night; g.fillStyle="#071327"; g.fillRect(0,0,t.width,t.height); } }
+  const names=Object.keys(SCENERY.k), ox=VB[0]+x0/k, oy=VB[1]+y0/k, ex=VB[0]+x1/k, ey=VB[1]+y1/k;
+  s.vis=SCENERY.i.filter(([,x,y])=>x>ox-24&&x<ex+24&&y>oy-26&&y<ey+44).map(([n,x,y,z],i)=>({n:names[n],r:SCENERY.k[names[n]],x:(x-ox)*u,y:(y-oy)*u,z,i}));
+  sceneDraw(beatNow());
+}
+function sceneDraw(b){
+  const s=SCENE,g=s.cv.getContext("2d"),u=s.u,A=b===null?0:s.amp; if(!s.sheet) return;
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,s.cv.width,s.cv.height);
+  const f=b===null?0:b-Math.floor(b), sq=Math.cos(2*Math.PI*Math.pow(f,.8))*A, sway=b===null?0:Math.cos(Math.PI*b)*A;   // ยุบตรงจังหวะ แล้วยืดขึ้นก่อนจังหวะถัดไป
+  for(const o of s.vis){
+    const [ax,ay,w,h,bx,by]=o.r, m=MOVES[o.n], z=o.z; let sy=1,k=0,r=0,dx=0,dy=0;
+    if(m){ sy=1-m[0]*sq; k=-m[1]*sway; }
+    else if(o.n==="cloud") dx=2.2*u*sway*(o.i%2?1:-1);
+    else if(o.n==="boat"){ r=.09*sway; dy=-1.2*u*sq; }
+    else if(o.n==="bird"){ sy=1-.35*sq; dy=1.5*u*sq; }
+    else if(o.n==="blade") r=b===null?0:(Math.floor(b)+f*f*(3-2*f))*Math.PI/6;
+    const sx=(1+(1-sy)*.6)*z, c=Math.cos(r), n=Math.sin(r); sy*=z;
+    g.setTransform(sx*c,sx*n,k*sy-n*sy,c*sy,o.x+dx,o.y+dy);
+    g.drawImage(s.sheet,ax*u,ay*u,w*u,h*u,bx*u,by*u,w*u,h*u);
+  }
+}
+function sceneTick(t){
+  const s=SCENE,b=reduced()?null:beatNow(),dt=Math.min(100,t-s.last||16); s.last=t; s.raf=0;
+  if(b===null&&s.amp<.02){ s.amp=0; sceneDraw(null); return; }   // เพลงหยุด: หยุดวาด ไม่กินแบต
+  s.amp+=((b===null?0:1)-s.amp)*Math.min(1,dt/220); if(b!==null) s.beat=b;
+  s.slow+=((dt>24?1:0)-s.slow)*.03; 
+  if(s.slow>.6){ s.slow=0; if(s.cap>1.4){ s.cap=1.4; sceneLayout(true); } else s.half=true; }   // เครื่องช้า: ลดความละเอียดก่อน แล้วค่อยวาดเฟรมเว้นเฟรม
+  s.skip=s.half&&!s.skip; if(!s.skip) sceneDraw(b===null?s.beat:b);
+  s.raf=requestAnimationFrame(sceneTick);
+}
+function sceneKick(){ if(!SCENE.raf&&SCENE.img&&!reduced()) SCENE.raf=requestAnimationFrame(sceneTick); }
+(function(){ const im=new Image(); im.onload=()=>{ SCENE.img=im; sceneLayout(true); sceneKick(); }; im.src="map/scenery.webp";
+  $("map").addEventListener("scroll",()=>sceneLayout(false),{passive:true});
+  new ResizeObserver(()=>sceneLayout(true)).observe($("map")); matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>sceneLayout(true)); })();
 
 // ================= SFX =================
 // เสียงเอฟเฟกต์สังเคราะห์ด้วย Web Audio ทั้งหมด ไม่ต้องโหลดไฟล์

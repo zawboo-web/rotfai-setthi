@@ -1,5 +1,8 @@
-// วาดแผนที่ไทยสไตล์เกมย้อนยุค (เวกเตอร์ เส้นขอบเข้ม ชายฝั่งหักมุม) จากพิกัดกระดานจริง
-// node tools/map_art/retro.js  ->  retro.svg และ retro.png · ถ้าย้ายช่องหรือถนนให้รันใหม่ ของตกแต่งหลบให้เอง
+// วาดแผนที่ไทยสไตล์เกมย้อนยุค (เวกเตอร์ เส้นขอบเข้ม ชายฝั่งหักมุม) จากพิกัดกระดานจริงใน index.html
+// node tools/map_art/draw.js
+//   map/land_0..5.webp  พื้นหลังที่อยู่นิ่ง
+//   map/scenery.webp    ภาพของตกแต่งแต่ละชนิด · map/scenery.js ตำแหน่ง ให้เกมวาดเองเพื่อขยับตามเพลง
+// ย้ายช่องหรือถนนแล้วให้รันใหม่ ของตกแต่งหลบช่อง ถนน และป้ายชื่อให้เอง
 const {chromium}=require("playwright"),path=require("path"),fs=require("fs");
 const draw=()=>{
   const [VX,VY,VW,VH]=VB, rnd=srng(77), R=(a,b)=>a+(b-a)*rnd(), K="#1C2B25";
@@ -22,7 +25,7 @@ const draw=()=>{
   lg.filter="blur(3.5px)";lg.translate(M-VX,M-VY);lg.lineCap=lg.lineJoin="round";
   {const u=document.createElement("canvas");u.width=gw;u.height=gh;const h=u.getContext("2d");h.translate(M-VX,M-VY);h.lineCap="round";h.lineWidth=27;h.fill(new Path2D(rings.filter(q=>!isl.some(n=>area(q)<2000&&q.some(p=>Math.hypot(n.x-p[0],n.y-p[1])<14))).map(D).join("")));
     h.globalCompositeOperation="destination-out";for(const n of isl){h.beginPath();h.ellipse(n.x,n.y,25,24,0,0,7);h.fill();}h.globalCompositeOperation="source-over";   // เว้นร่องน้ำรอบเกาะ
-    for(const c of edgeCurves())if(c.k!=="sea"){h.beginPath();h.moveTo(c.p[0],c.p[1]);h.lineTo(c.p[6],c.p[7]);h.stroke();}lg.drawImage(u,VX-M,VY-M);}
+    for(const c of edgeLines())if(c.k!=="sea"){h.beginPath();h.moveTo(c.p[0],c.p[1]);h.lineTo(c.p[2],c.p[3]);h.stroke();}lg.drawImage(u,VX-M,VY-M);}
   const ld=lg.getImageData(0,0,gw,gh).data,on=(x,y)=>x>=0&&y>=0&&x<gw&&y<gh&&ld[(y*gw+x)*4+3]>127,seen=new Uint8Array(gw*gh),lands=[];
   for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){ if(!on(x,y)||on(x,y-1)||seen[y*gw+x])continue; const q=[];let X=x,Y=y,d=0;   // d: 0 ขวา 1 ลง 2 ซ้าย 3 ขึ้น แผ่นดินอยู่ขวามือ
     do{ if(d===0)seen[Y*gw+X]=1; q.push([X+VX-M,Y+VY-M]); X+=[1,0,-1,0][d];Y+=[0,1,0,-1][d];
@@ -37,7 +40,7 @@ const draw=()=>{
   const cv=document.createElement("canvas");cv.width=VW;cv.height=VH;const g=cv.getContext("2d",{willReadFrequently:true});
   g.fillStyle="#000";g.fillRect(0,0,VW,VH);g.translate(-VX,-VY);g.fillStyle="#fff";for(const q of [...lands,...isles])g.fill(new Path2D(D(q)));
   g.strokeStyle=g.fillStyle="#000";g.lineWidth=3;for(const q of [main,...isles])g.stroke(new Path2D(D(q)));
-  g.lineCap="round";g.lineWidth=9;for(const c of edgeCurves())if(c.k!=="sea"){g.beginPath();g.moveTo(c.p[0],c.p[1]);g.lineTo(c.p[6],c.p[7]);g.stroke();}
+  g.lineCap="round";g.lineWidth=9;for(const c of edgeLines())if(c.k!=="sea"){g.beginPath();g.moveTo(c.p[0],c.p[1]);g.lineTo(c.p[2],c.p[3]);g.stroke();}
   for(const [id,n] of Object.entries(NODES)){const s=n.t==="st"||n.t==="jn";g.beginPath();g.arc(n.x,n.y,s?12:7,0,7);g.fill();if(s){const b=labelBox(id);g.fillRect(b[0]-1,b[1]-2,b[2]-b[0]+2,b[3]-b[1]+3);}}
   for(const [k,[x,y]] of Object.entries(GEO.labels)){const w=k==="ne"?66:36;g.fillRect(x-w,y-12,w*2,16);} g.fillRect(NODES.f2.x,NODES.f2.y-5,62,9);
   const riv=ringsOf(LAND.big+LAND.small).map(q=>{const s=dp(q,7).map(p=>p.map(Math.round)),o=[];s.forEach((a,i)=>{o.push(a);const b=s[i+1];if(!b)return;const dx=b[0]-a[0],dy=b[1]-a[1],m=Math.min(Math.abs(dx),Math.abs(dy));if(m>1&&Math.abs(Math.abs(dx)-Math.abs(dy))>1)o.push([a[0]+Math.sign(dx)*m,a[1]+Math.sign(dy)*m]);});return o;});
@@ -66,7 +69,8 @@ const draw=()=>{
     dino:()=>p("M-15-5Q-8-5-6-9Q-3-15 4-14Q7-15 7-21Q7-26 12-26H16V-22H12Q11-20 11-15Q11-7 8-6V0H4.5V-5H0V0H-3.5V-5Q-8-2-15-3Z","#7FB069")+`<circle cx="12.4" cy="-24" r=".8" fill="${K}" stroke="none"/>`+p("M-3-10L-1-13M1-10L3-13","none",thin),
     candle:()=>r(-11,-4,22,4,"#B65A3A")+r(-4,-22,8,18,"#F5B731")+p("M-4-18H4M-4-13H4M-4-8H4","none",thin)+p("M0-22Q-3-25 0-30Q3-25 0-22Z","#E9573A"),
     elephant:()=>p("M-13-6Q-13-15-4-15H4Q5-19 9-19Q14-19 14-13V-4Q14-2 16-2.4L16.6-.6Q12 .6 11.4-4V-8Q9-7 7.5-8V0H4V-6H-5V0H-8.6V-6Q-10-7-10.6-9L-12.6-4Z","#A3ADB3")+p("M5-17Q2-13 5-9.5Q9-10 8.4-15Z","#8A959C")+`<circle cx="11" cy="-15" r=".8" fill="${K}" stroke="none"/>`+p("M-7-15H2V-10H-7Z","#D9463A",thin),
-    turbine:()=>p("M-1.2 0L-.6-22H.6L1.2 0Z","#fff")+p("M0-22L-1-33L1-33ZM0-22L10-17L9-15.4ZM0-22L-10-17L-9-15.4Z","#fff"),
+    turbine:()=>p("M-1.2 0L-.6-22H.6L1.2 0Z","#fff"),
+    blade:()=>p("M0 0L-1-11L1-11ZM0 0L10 5L9 6.6ZM0 0L-10 5L-9 6.6Z","#fff"),
     bridge:()=>r(-17,-8,34,2.6,"#59646B")+p("M-16-8Q-10.7-18-5.4-8M-5.4-8Q0-18 5.4-8M5.4-8Q10.7-18 16-8","none","stroke-width='1.1'")+p("M-10.7-13V-8M0-13V-8M10.7-13V-8","none",thin)+r(-6.6,-5.4,2.6,5.4,"#C9BFA2")+r(4,-5.4,2.6,5.4,"#C9BFA2")+r(-17,-5.4,2.6,5.4,"#C9BFA2")+r(14.4,-5.4,2.6,5.4,"#C9BFA2"),
     durian:()=>p("M-9-9L-11-10L-9-12.4L-9.6-15L-7-15.6L-6-18.4L-3.4-17.6L-1.4-20L0-18.4L1.4-20L3.4-17.6L6-18.4L7-15.6L9.6-15L9-12.4L11-10L9-7.6L9.6-5L7-4.4L6-1.6L3.4-2.4L1.4 0L0-1.6L-1.4 0L-3.4-2.4L-6-1.6L-7-4.4L-9.6-5L-9-7.6Z","#B9BF4B")+p("M0-19V-24M-3-24H3")+p("M-2-3Q-6-9-1-16Q5-10 2-3Z","#F7DC6F",thin),
     beach:()=>p("M-12 0Q0-4 12 0Z","#EBD9A0")+p("M0-1L2-17")+p("M-9-13Q-6-22 3-21Q11-19 12-10L5-13L1.6-15L-3-14Z","#E9573A")+p("M2.6-21L1.6-15M2.6-21Q-2-19-3-14M2.6-21Q7-18 5-13","none",thin),
@@ -101,33 +105,46 @@ const draw=()=>{
   const patch=blob(560,450,190,120,OL)+blob(700,560,110,70,OL)+blob(480,520,70,50,GR)+blob(620,370,60,34,GR)+blob(330,560,75,110,LT)+blob(330,700,70,70,LT)+blob(210,440,46,60,OL)+blob(420,640,60,40,LT)+blob(250,150,60,36,LT)+blob(170,820,30,50,OL)+blob(190,1210,50,60,LT)+blob(330,1380,50,34,OL)+blob(480,770,40,30,LT);
   let tuft="";for(let i=0;i<1500;i++){const x=VX+rnd()*VW,y=VY+rnd()*VH;if(!inP(mainP,x,y)||bad(x-4,y-3,x+4,y+3)||put.some(o=>Math.abs(o.x-x)<o.w/2+3&&y<o.y+3&&y>o.y-o.h-2))continue;tuft+=`M${x.toFixed(0)} ${y.toFixed(0)}l2-1.6`;}
   // ---------- ทะเล เมฆ เรือ นก ----------
-  const cloud=(x,y,s)=>`<g transform="translate(${x},${y})scale(${s})"><ellipse cy="22" rx="13" ry="2" fill="#20496E" opacity=".35"/><path d="M-15 6Q-20 6-20 1T-14-4Q-13-12-5-12Q1-17 7-11Q14-11 14-4Q20-4 20 1T15 6Z" fill="#fff"/><path d="M-15 6Q-20 6-20 1Q-18 3-14 3H15Q19 3 20 1Q20 6 15 6Z" fill="#E6EEF3"/></g>`;
+  ART.cloud=()=>`<g stroke="none"><ellipse cy="22" rx="13" ry="2" fill="#20496E" opacity=".35"/><path d="M-15 6Q-20 6-20 1T-14-4Q-13-12-5-12Q1-17 7-11Q14-11 14-4Q20-4 20 1T15 6Z" fill="#fff"/><path d="M-15 6Q-20 6-20 1Q-18 3-14 3H15Q19 3 20 1Q20 6 15 6Z" fill="#E6EEF3"/></g>`;
   const wave=(x,y)=>`<path d="${[0,1,2].map(j=>[0,1,2,3].map(i=>`M${x+i*9+j%2*4} ${y+j*6}q2.2 3 4.5 0q2.2 3 4.5 0`).join("")).join("")}" fill="none" stroke="#A9CBE3" stroke-width="1"/>`;
-  const boat=(x,y,s=1)=>`<g transform="translate(${x},${y})scale(${s})" stroke="${K}" stroke-width=".65" stroke-linejoin="round"><path d="M-14-5Q-8 0 10-1Q14-3 17-9L13-6H-10Z" fill="#B5763F"/><path d="M-5-5V-10H5V-5" fill="#F3E2B5"/><path d="M-7-10H7L5-12.5H-5Z" fill="#D9463A"/><path d="M16-9l1 5M15-8.6l0 4" stroke="#E8C52E"/></g>`;
-  const bird=(x,y,s=1)=>`<path transform="translate(${x},${y})scale(${s})" d="M-9-4Q-4-5 0 0Q4-6 10-5Q5-2 1 4Q-2 2-9-4Z" fill="#fff" stroke="${K}" stroke-width=".65"/>`;
+  ART.boat=()=>`<g><path d="M-14-5Q-8 0 10-1Q14-3 17-9L13-6H-10Z" fill="#B5763F"/><path d="M-5-5V-10H5V-5" fill="#F3E2B5"/><path d="M-7-10H7L5-12.5H-5Z" fill="#D9463A"/><path d="M16-9l1 5M15-8.6l0 4" stroke="#E8C52E"/></g>`;
+  ART.bird=()=>`<path d="M-9-4Q-4-5 0 0Q4-6 10-5Q5-2 1 4Q-2 2-9-4Z" fill="#fff"/>`;
   // เพื่อนบ้าน: สีเรียบสีเดียว ไม่มีรายละเอียด เส้นขอบสีเดียวกันปิดร่องตามพรมแดน
   const NB="#C6C3A0", nb=ringsOf(LAND.nb).filter(q=>area(q)>90).map(q=>octo(q,area(q)>2000?5:3)), nbP=new Path2D(nb.map(D).join(""));
   const wet=(x,y,a,b)=>[[0,0],[-a,0],[a,0],[0,-b],[0,b],[-a,b],[a,b],[a,-b],[-a,-b]].every(([i,j])=>!inP(nbP,x+i,y+j)&&!inP(mainP,x+i,y+j));
-  // clip "ft" ตัดเส้นขอบล่างของทุกชิ้น ให้ฐานกลืนกับพื้น
+  const float=(k,l,w,h,dy)=>l.filter(([x,y,z=1])=>wet(x,y+dy,w*z,h*z)).map(([x,y,z=1])=>({k,x,y,s:z}));
   put.sort((a,b)=>a.y-b.y);
-  const w=VH*9/16,x0=VX+VW/2-w/2;
-  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${VY} ${w} ${VH}"><rect x="${x0-20}" y="${VY-20}" width="${w+40}" height="${VH+40}" fill="#4F88B8"/>`
+  const items=put.flatMap(o=>o.k==="turbine"?[o,{k:"blade",x:o.x,y:+(o.y-22*o.s).toFixed(1),s:o.s}]:[o]).concat(
+    float("boat",[[470,950],[90,1240,.9],[560,1130,1.1],[330,1060,.8]],22,14,-6),
+    float("bird",[[500,900],[528,914,.7],[70,1020],[420,1120,.8]],14,10,0),
+    float("cloud",[[70,620],[600,1130,.8],[250,1180,.8],[400,1330,.9],[270,1010,.7],[110,700,.8],[60,820,1.1],[740,980,1.2],[520,1180,.9],[590,1330,1.1],[780,1240,.8],[110,1010,.8],[60,1420],[560,1450,.8]],16,14,6));
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VX} ${VY} ${VW} ${VH}"><rect x="${VX-20}" y="${VY-20}" width="${VW+40}" height="${VH+40}" fill="#4F88B8"/>`
     +`<path d="${nb.map(D).join("")}" fill="${NB}" stroke="${NB}" stroke-width="7" stroke-linejoin="round"/><path d="${LAND.nbLines}" fill="none" stroke="${NB}" stroke-width="22" stroke-linejoin="round"/><clipPath id="nc"><path d="${LAND.nb}"/></clipPath><path d="${D(main)}" clip-path="url(#nc)" fill="none" stroke="${NB}" stroke-width="30"/><path d="${LAND.nb}" clip-path="url(#mc)" fill="none" stroke="${NB}" stroke-width="16"/><clipPath id="mc"><path d="${GEO.thai}"/></clipPath>`
     +[[440,860],[470,1010],[420,1230],[600,1260],[60,1130],[70,960],[330,930]].filter(([x,y])=>wet(x+18,y+6,26,14)).map(q=>wave(...q)).join("")
     +`<g stroke="${K}" stroke-width=".65" stroke-linejoin="round">${cliff(lands,DEP)}</g>${top(lands,GR)}`
     +`<clipPath id="rc"><path d="${D(main)}"/></clipPath><g clip-path="url(#rc)">${patch}<path d="${tuft}" stroke="#2E6B47" stroke-width="1.5" opacity=".32" stroke-linecap="round"/></g>`
     +`<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${rivD}" stroke="${K}" stroke-width="4.6"/><path d="${rivD}" stroke="#5FA3D0" stroke-width="3.6"/></g>`
     +`<g stroke="${K}" stroke-width=".65" stroke-linejoin="round">${cliff(isles,8)}</g>${top(isles,LT)}`
-    +`<clipPath id="ft"><rect x="-60" y="-60" width="120" height="59.6"/></clipPath><g stroke="${K}" stroke-width=".65" stroke-linejoin="round" stroke-linecap="round">${put.map(o=>`<g transform="translate(${o.x},${o.y})scale(${o.s.toFixed(2)})" clip-path="url(#ft)">${ART[o.k]()}</g>`).join("")}</g>`
-    +[[470,950,1],[90,1240,.9],[560,1130,1.1],[330,1060,.8]].filter(([x,y])=>wet(x,y-6,22,14)).map(q=>boat(...q)).join("")
-    +[[500,900,1],[528,914,.7],[70,1020,1],[420,1120,.8]].filter(([x,y])=>wet(x,y,14,10)).map(q=>bird(...q)).join("")
-    +[[70,620,1],[600,1130,.8],[250,1180,.8],[400,1330,.9],[270,1010,.7],[110,700,.8],[60,820,1.1],[640,100,1.1],[560,170,.8],[730,190,.9],[770,700,1],[660,800,1.1],[740,980,1.2],[520,1180,.9],[590,1330,1.1],[780,1240,.8],[110,1010,.8],[60,1420,1],[560,1450,.8],[60,60,.9],[470,60,.7]].filter(([x,y,z])=>wet(x,y+6,16*z,14*z)).map(c=>cloud(...c)).join("")+`</svg>`;
-  return {s,miss,n:put.length};
+    +`</svg>`;
+  // ---------- แผ่นรวมภาพของตกแต่ง: clip ตัดเส้นขอบล่าง ให้ฐานกลืนกับพื้น ----------
+  const U=7, FLOAT=["cloud","boat","bird","blade"], kinds={}, probe=document.createElementNS("http://www.w3.org/2000/svg","svg");document.body.append(probe);
+  let X=0,Y=0,row=0,at2="";
+  for(const k of [...new Set(items.map(o=>o.k))]){ probe.innerHTML=`<g>${ART[k]()}</g>`;const b=probe.firstChild.getBBox(),g=.8,x0=Math.floor(b.x-g),y0=Math.floor(b.y-g),w=Math.ceil(b.x+b.width+g)-x0,h=(FLOAT.includes(k)?Math.ceil(b.y+b.height+g):0)-y0;
+    if(X+w>190){X=0;Y+=row+1;row=0;} kinds[k]=[X,Y,w,h,x0,y0];
+    at2+=`<clipPath id="k${k}"><rect x="${x0}" y="${y0}" width="${w}" height="${h-(FLOAT.includes(k)?0:.4)}"/></clipPath><g transform="translate(${X-x0},${Y-y0})" clip-path="url(#k${k})">${ART[k]()}</g>`; X+=w+1;row=Math.max(row,h); }
+  const AH=Y+row, atlas=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 ${AH}" width="${190*U}" height="${AH*U}"><g stroke="${K}" stroke-width=".65" stroke-linejoin="round" stroke-linecap="round">${at2}</g></svg>`;
+  const names=Object.keys(kinds);
+  return {s,atlas,miss,n:put.length,js:`// สร้างจาก tools/map_art/draw.js อย่าแก้มือ\n// k: ชนิด [x,y,กว้าง,สูง ในแผ่นภาพ, มุมซ้ายบนเทียบจุดยืน] · i: ชนิด,x,y,ขนาด\nconst SCENERY={w:190,h:${AH},k:${JSON.stringify(kinds)},i:[${items.map(o=>`[${names.indexOf(o.k)},${o.x},${o.y},${+o.s.toFixed(2)}]`).join()}]};\n`};
 };
-(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1152,height:2048},deviceScaleFactor:2});
+(async()=>{const b=await chromium.launch(),p=await b.newPage(),out=path.join(__dirname,"../../map");
 p.on("pageerror",e=>console.log("ERR",e.message));
 await p.goto("file://"+path.join(__dirname,"../../index.html"));await p.waitForTimeout(700);
 const o=await p.evaluate(draw);console.log("ของตกแต่ง",o.n,"แลนด์มาร์กที่ไม่มีที่ว่าง",o.miss.join()||"-");
-fs.writeFileSync(path.join(__dirname,"retro.svg"),o.s);
-await p.setContent(`<style>body{margin:0}svg{display:block;width:1152px;height:2048px}</style>${o.s}`);
-await p.screenshot({path:path.join(__dirname,"retro.png")});await b.close();})();
+// แปลง svg เป็น webp ในเบราว์เซอร์: rows คือจำนวนแถบแนวนอน
+const webp=(svg,W,rows,q)=>p.evaluate(async([svg,W,rows,q])=>{const im=new Image();im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await im.decode();const r=svg.match(/viewBox="(\S+) (\S+) (\S+) (\S+)"/).slice(1).map(Number),k=W/r[2];
+  return Array.from({length:rows},(_,i)=>{const a=Math.round(r[3]*i/rows),b=Math.round(r[3]*(i+1)/rows),c=document.createElement("canvas");c.width=W;c.height=Math.round((b-a)*k);c.getContext("2d").drawImage(im,0,-a*k,W,r[3]*k);return c.toDataURL("image/webp",q).split(",")[1];});},[svg,W,rows,q]);
+const size=o.s.match(/viewBox="\S+ \S+ (\S+) (\S+)"/);
+(await webp(o.s.replace("<svg ",`<svg width="${size[1]*3}" height="${size[2]*3}" `),size[1]*3,6,.9)).forEach((d,i)=>fs.writeFileSync(path.join(out,`land_${i}.webp`),Buffer.from(d,"base64")));
+fs.writeFileSync(path.join(out,"scenery.webp"),Buffer.from((await webp(o.atlas,190*7,1,.92))[0],"base64"));
+fs.writeFileSync(path.join(out,"scenery.js"),o.js);
+await b.close();})();
