@@ -20,9 +20,9 @@ ROWS = [0, 250, 512, 760, 1024]          # แนวแบ่งแถวขอ�
 # use: เฟรมที่ใช้ · tone: ปรับสีสะท้อนแสงให้เข้ากับแผนที่ (สีเดิม, สีใหม่)
 KINDS = {
     "tree": dict(src="trees-mount", at=(0, 0), scale=12.2, line=0, feet=[(193, 225), (559, 225), (193, 477), (556, 477)]),
-    "pine": dict(src="trees-mount", at=(2, 0), scale=10.8, line=0, feet=[(961, 232), (1346, 232), (961, 488), (1345, 488)]),
-    "palm": dict(src="trees-mount", at=(0, 2), scale=10.4, line=0, feet=[(217, 749), (553, 749), (217, 995), (526, 995)]),
-    "mount": dict(src="trees-mount", at=(2, 2), scale=7.6, line=0, feet=[(955, 724), (1338, 724), (955, 974), (1340, 974)]),
+    "pine": dict(src="trees-mount", at=(2, 0), scale=10.8, line=0, feet=[(961, 232), (1345, 232), (961, 488), (1345, 488)]),
+    "palm": dict(src="trees-mount", at=(0, 2), scale=10.4, line=0, feet=[(191, 749), (575, 749), (191, 1005), (575, 1005)]),
+    "mount": dict(src="trees-mount", at=(2, 2), scale=7.6, line=0, flat=True, feet=[(955, 721), (1338, 721), (955, 971), (1340, 971)]),
     "beach": dict(scale=17.5, line=9, feet=[(408, 471), (1104, 471), (408, 977), (1104, 977)]),
     "durian": dict(scale=17.5, line=0, flat=True, use=[0, 3], feet=[(437, 460), (0, 0), (0, 0), (1047, 955)],
                    tone=[((203, 245, 0), (190, 208, 62)), ((15, 222, 65), (70, 170, 90))]),
@@ -109,6 +109,12 @@ def main():
             over, cx, cy = parts[2][1], 971, 906
             lab, _ = nd.label(over[..., :3].min(2) > 225)
             body = nd.binary_dilation(nd.binary_fill_holes(lab == lab[cy, cx]), iterations=6)
+            # สีน้ำตาลแดงที่ค้างอยู่ตามเส้นขอบและตีนเขาทำให้เป็นสีเทา
+            rgb = clean[..., :3].astype(int)
+            stain = rgb.sum(2) < 260
+            stain[ay - 40:] |= (rgb[..., 0] - rgb[..., 2] > 6)[ay - 40:]
+            clean[stain, :3] = rgb[stain].mean(1, keepdims=True).astype(np.uint8)
+            clean[stain & (rgb.sum(2) < 130), :3] = (28, 43, 37)
             puff = np.zeros_like(im)
             puff[body] = over[body]
             parts = [("mount", clean, ax, ay), ("puff", puff, cx, cy)]
