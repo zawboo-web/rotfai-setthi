@@ -1,16 +1,16 @@
-// สัตว์บนแผนที่: ช้างเป็นภาพวาด 8 ท่า ตัวอื่นขยับข้อต่อเอง สลับอิริยาบถไม่พร้อมกัน (เต้น พัก กินหญ้า หันมอง หาว หลับ)
+// สัตว์บนแผนที่: ช้างกับไดโนเสาร์เป็นภาพวาด 8 ท่า พญานาคขยับข้อต่อเอง สลับอิริยาบถไม่พร้อมกัน (เต้น พัก กินหญ้า หันมอง หาว หลับ)
 // พิกัดเท้าอยู่ที่ 0,0 หน่วยเดียวกับกระดาน หันขวาเป็นหลัก · ตำแหน่งบนแผนที่มาจาก scenery.js ชนิดชื่อเดียวกัน
 const ANIMALS=(()=>{
   const INK="#1C2B25", LW=.45;
   // ท่า: h หัว[x,y] c จุดดัดคอ[x,y] r เอียงหัว f หันหน้า(1 ขวา -1 ซ้าย) t ปลายงวงเทียบหัว lie หมอบ lid หลับตา m อ้าปาก
   const POSES={
-    dino:{stand:{h:[12.5,-24],c:[6.5,-17]},graze:{h:[15.5,-3],c:[13.5,-15],r:.35},look:{h:[1,-23.4],c:[8.5,-19],f:-1},yawn:{h:[11,-24.6],c:[6.5,-17],r:-.45,m:1,lid:1},rest:{h:[12.5,-15.5],c:[8.5,-9],lie:1},sleep:{h:[16.5,-2.2],c:[11.5,-9],lie:1,lid:1}},
     naga:{stand:{h:[8.5,-20],c:[-2.5,-16]},graze:{h:[14,-3.4],c:[6,-17],r:.3},look:{h:[-5,-19.4],c:[5.5,-15],f:-1},yawn:{h:[7.5,-20.6],c:[-2.5,-15],r:-.4,m:1,lid:1},rest:{h:[8.5,-9.6],c:[1,-11]},sleep:{h:[10,-2.6],c:[5.5,-7.6],lid:1}}
   };
   for(const k in POSES) for(const p in POSES[k]) POSES[k][p]={c:[0,0],r:0,f:1,t:[0,0],lie:0,lid:0,m:0,...POSES[k][p]};
-  // ชนิดที่ใช้ภาพวาด map/<ชนิด>.webp จาก tools/map_art/sprites.py: w h ขนาดช่อง, x y มุมซ้ายบนเทียบจุดเท้า, tail โคนหาง, zz จุดเริ่ม Zzz, grass กอหญ้า
+  // ชนิดที่ใช้ภาพวาด map/<ชนิด>.webp จาก tools/map_art/sprites.py: w h ขนาดช่อง, x y มุมซ้ายบนเทียบจุดเท้า, tail โคนหาง, wag ระยะแกว่งหาง, zz จุดเริ่ม Zzz, grass กอหญ้า
   // เรียงช่อง: 0 ยืน 1 ยิ้มหลับตา 2 ก้มกิน 3 เคี้ยว 4 หันมอง 5 หาว 6 หมอบ 7 หลับ · แถวล่างเป็นหาง
-  const SPRITE={elephant:{w:41.625,h:34.25,x:-16.33,y:-32.24,tail:[-9.7,-7.4],zz:[14.5,-18],grass:17.4}};
+  const SPRITE={elephant:{w:41.625,h:34.25,x:-16.33,y:-32.24,tail:[-9.7,-7.4],wag:.2,zz:[14.5,-18],grass:17.4},
+    dino:{w:36.75,h:33,x:-14.82,y:-31.61,tail:[-8.8,-6],wag:.06,zz:[16,-13],grass:20}};
   const kinds={...POSES,...SPRITE};
   const rand=(a,b)=>a+Math.random()*(b-a), lerp=(a,b,k)=>a+(b-a)*k;
   const SPAN={stand:[2,4],dance:[5,10],graze:[6,11],look:[3.5,6],yawn:[2.2,2.8],rest:[5,9],sleep:[9,16]};
@@ -67,7 +67,7 @@ const ANIMALS=(()=>{
     if(a.act==="graze") grass(g,d.grass,night);
     g.save(); g.transform(1+pop*.07,0,-lean,1+br-pop*.12,0,0);
     const put=r=>g.drawImage(s.cv,n*s.w,r*s.h,s.w,s.h,d.x,d.y,d.w,d.h);
-    g.save(); g.translate(d.tail[0],d.tail[1]); g.rotate(Math.sin(t*(low?1.1:3.1))*(low?.1:.2)); g.translate(-d.tail[0],-d.tail[1]); put(1); g.restore();
+    g.save(); g.translate(d.tail[0],d.tail[1]); g.rotate(Math.sin(t*(low?1.1:3.1))*d.wag*(low?.5:1)); g.translate(-d.tail[0],-d.tail[1]); put(1); g.restore();
     put(0); g.restore();
     if(a.act==="sleep"&&a.cell===7) snore(g,a,d.zz[0],d.zz[1],tint(INK,night));
   }
@@ -85,28 +85,14 @@ const ANIMALS=(()=>{
     const P=d=>new Path2D(d), tube=(d,w,c)=>[()=>{g.lineWidth=w+LW*2;g.strokeStyle=ink;g.stroke(d);},()=>{g.lineWidth=w;g.strokeStyle=C(c);g.stroke(d);}];
     const shape=(d,c)=>[()=>{g.lineWidth=LW*2;g.strokeStyle=ink;g.stroke(d);},()=>{g.fillStyle=C(c);g.fill(d);}];
     const join=l=>{ for(const i of [0,1]) for(const x of l) x[i](); };        // เส้นขอบทั้งหมดก่อน แล้วทับด้วยสี รอยต่อจึงเนียน
-    const leg=(x,top,w,c)=>{ g.lineCap="butt"; for(const [W,s] of [[w+LW*2,ink],[w,C(c)]]){ g.lineWidth=W;g.strokeStyle=s;g.beginPath();g.moveTo(x,Math.min(top,-.6));g.lineTo(x,0);g.stroke(); } g.lineCap="round"; };
     const eye=(x,y)=>{ g.strokeStyle=g.fillStyle=ink; g.beginPath(); if(lid>.5){ g.lineWidth=.55; g.arc(x,y-.3,.95,.25,Math.PI-.25); g.stroke(); } else { g.arc(x,y,.85,0,7); g.fill(); } };
-    const thin=d=>{ g.lineWidth=.45; g.strokeStyle=ink; g.stroke(P(d)); };
     const head=(fn)=>{ g.save(); g.translate(p.h[0],p.h[1]); g.scale(Math.abs(p.f)<.18?(p.f<0?-.18:.18):p.f,1); g.rotate(p.r); fn(); g.restore(); };
-    if(a.act==="graze"&&a.kind==="dino") grass(g,20.4,night);
-    if(a.kind==="dino"){
-      const y=p.lie*4.6, skin="#7FB069", dark="#6B9A58", w=Math.sin(t*1.4)*1.2;
-      for(const x of [-.6,7]) leg(x,-6+y,2.6,dark);
-      const neck=P(`M4.6 ${-9.6+y}Q${p.c[0]} ${p.c[1]} ${p.h[0]} ${p.h[1]}`);
-      for(const x of [-3.4,4.2]) leg(x,-6+y,2.8,skin);
-      join([shape(P(`M-16.6 ${-4.6+y*.7+w}Q-9 ${-5+y} -6 ${-10-br+y}Q-2 ${-15-br+y} 4 ${-13.4-br+y}Q8.6 ${-12+y} 8.4 ${-6.4+y}Q8 ${-4.4+y} 2 ${-4.4+y}Q-7 ${-3.6+y} -16.6 ${-4.6+y*.7+w}Z`),skin),tube(neck,3.9,skin)]);
-      thin(`M-3.4 ${-10.4+y}l1.6-2.4M.4 ${-10.8+y}l1.6-2.4`);
-      head(()=>{ if(p.m>.12) join([shape(P(`M-1 .8L4 ${1.4+p.m*2.6}L1 ${1.6+p.m*2}Z`),"#C9605A")]);
-        join([shape(P("M-2.4 0Q-2.6-2.6 .4-2.6H3.4Q5.4-2.4 5.4-.4Q5.4 1.5 3.4 1.5H-.6Q-2.4 1.6-2.4 0Z"),skin)]); g.lineWidth=3.6; g.strokeStyle=C(skin); g.beginPath(); g.moveTo(-1.2,-.1); g.lineTo(-.6,-.1); g.stroke(); eye(1,-.9); });
-    } else {
-      const skin="#3FA58A", s=Math.sin(t*1.6)*(p.lid>.5?.15:.9);
-      const neck=P(`M-3.6 -4Q-1.6 -2.6 1 -4Q${p.c[0]+s*.8} ${p.c[1]} ${p.h[0]} ${p.h[1]}`), tail=P(`M-15.4 ${-5.4+s*.6}Q-13.4 -2.2 -10 -4Q-6.4 ${-8.4-s} -3.6 -4`);
-      join([tube(tail,3.4,skin),tube(neck,4.2,skin)]);
-      head(()=>{ const gold=P("M-3-1.6L-5.6-6.4L-1.6-4.6L-.6-8.4L1.4-4.6L4-6.6L3-1.8Z"); join([shape(gold,"#F5C02E")]);
-        if(p.m>.12){ join([shape(P(`M-1 1L5 ${1.6+p.m*2.8}L1 ${2+p.m*2.2}Z`),"#C9605A")]); }
-        join([shape(P("M-3 .2Q-3-2.8 .4-2.8Q3.6-2.8 6-.8Q6.6.8 4.6 1.4L-.6 2Q-3 2.2-3 .2Z"),skin)]); g.lineWidth=3.6; g.strokeStyle=C(skin); g.beginPath(); g.moveTo(-1.4,0); g.lineTo(-.6,0); g.stroke(); eye(1.4,-.9); });
-    }
+    const skin="#3FA58A", s=Math.sin(t*1.6)*(p.lid>.5?.15:.9);
+    const neck=P(`M-3.6 -4Q-1.6 -2.6 1 -4Q${p.c[0]+s*.8} ${p.c[1]} ${p.h[0]} ${p.h[1]}`), tail=P(`M-15.4 ${-5.4+s*.6}Q-13.4 -2.2 -10 -4Q-6.4 ${-8.4-s} -3.6 -4`);
+    join([tube(tail,3.4,skin),tube(neck,4.2,skin)]);
+    head(()=>{ const gold=P("M-3-1.6L-5.6-6.4L-1.6-4.6L-.6-8.4L1.4-4.6L4-6.6L3-1.8Z"); join([shape(gold,"#F5C02E")]);
+      if(p.m>.12){ join([shape(P(`M-1 1L5 ${1.6+p.m*2.8}L1 ${2+p.m*2.2}Z`),"#C9605A")]); }
+      join([shape(P("M-3 .2Q-3-2.8 .4-2.8Q3.6-2.8 6-.8Q6.6.8 4.6 1.4L-.6 2Q-3 2.2-3 .2Z"),skin)]); g.lineWidth=3.6; g.strokeStyle=C(skin); g.beginPath(); g.moveTo(-1.4,0); g.lineTo(-.6,0); g.stroke(); eye(1.4,-.9); });
     if(a.act==="sleep") snore(g,a,p.h[0]+3,p.h[1]-5,ink);
   }
   return {kinds,load,make,step,draw,set};

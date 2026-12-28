@@ -4625,7 +4625,7 @@ function sceneDraw(b){
     else if(o.n==="blade") r=b===null?0:(Math.floor(b)+f*f*(3-2*f))*Math.PI/6;
     const sx=(1+(1-sy)*.6)*z, c=Math.cos(r), n=Math.sin(r); sy*=z;
     g.setTransform(sx*c,sx*n,k*sy-n*sy,c*sy,o.x+dx,o.y+dy);
-    if(o.a){ g.scale(u,u); ANIMALS.draw(g,o.a,s.night,u); continue; }
+    if(o.a){ g.scale(u,u); ANIMALS.draw(g,o.a,s.night,u*o.z); continue; }
     g.drawImage(s.sheet,ax*u,ay*u,w*u,h*u,bx*u,by*u,w*u,h*u);
   }
 }
