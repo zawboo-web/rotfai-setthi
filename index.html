@@ -436,6 +436,7 @@ table.rep th{font-size:12px;color:var(--muted);font-weight:600}
 <div class="modal-wrap" id="modalWrap" hidden><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 
 <script src="map/scenery.js"></script>
+<script src="map/props.js"></script>
 <script src="map/animals.js"></script>
 <script>
 'use strict';
@@ -4582,11 +4583,18 @@ const BEATS={main:"051b1s1r1s1q1r1j1p211t1r1s1r1r1s1s1s1r1s1q1s1r1q1s1s1r1s1q1t1
   ending:"0c302f2e292d2f2l262e2a1z292b252n2c2l2s2d2x2a2e2p2o2h2d2229292e2b2b2d2b2c2c2d2c2b2d2c2b2d2a2e2b2d2c2c2c2b2d2b2g292a2e2c2h292b2b2c2c2b2d2a2e2c2a2c2d2b2d2d292c2a2l2o2d2c2e2a2d2b2c2d2c2b2d2c2c2d2b2d2d2b2c2d2b2c2d2b2d2c2c2e2d292c2d2e2a2d2b2c2c2c2d2a2e2c2d2b2d2c2b2d2a2d2d2c2c2d2c2c2c2c2c2c2d2b2d2e2a2d2c2g232t2o2f2a2c2b2b2e2c2d2c2d2a2d2c2c2c2e2a2e2b2c2d2d2b2e2b2d2c2d2a2d2c2d2c2d2b2c2d2c2j2a2g2d2d2e2f2e2e2e2e2f2f2f2f2g2h2m2g2g2l2n2i2n2l2j27272i2p2p2b262j2d272d282c2b2d2g2j"};
 for(const k in BEATS){ let t=0; BEATS[k]=BEATS[k].match(/../g).map(v=>(t+=parseInt(v,36))/100); }
 // ท่าเต้นของแต่ละชนิด: [ยืดหด, โยกซ้ายขวา] · วัด เจดีย์ พระพุทธรูป และภูเขาอยู่นิ่ง
-const MOVES={pine:[.1,.11],tree:[.12,.08],palm:[.07,.16],bush:[.18,0],hill:[.13,0],hillS:[.17,0],karst:[.05,0],rock:[.08,0],rice:[0,.14],hut:[.1,0],
-  bowl:[.14,.06],mask:[.12,.09],naga:[.1,.07],dino:[.11,.05],elephant:[.12,.04],candle:[.07,.05],durian:[.14,.07],beach:[.05,.08]};
+const MOVES={pine:[.07,.03],tree:[.12,.08],palm:[.06,.04],bush:[.18,0],hill:[.13,0],hillS:[.17,0],karst:[.05,0],rock:[.08,0],rice:[0,.14],hut:[.1,0],
+  bowl:[.14,.06],mask:[.12,.09],naga:[.1,.07],dino:[.11,.05],elephant:[.12,.04],candle:[.07,.05],durian:[.12,.03],beach:[.05,.02]};
+// ของที่มีภาพ 4 เฟรมใน map/props.js: เลือกเฟรมจากจังหวะ b (null = ไม่มีเพลง) เวลา t วินาที และลำดับ i ให้เพื่อนบ้านไม่ขยับพร้อมกันหมด
+const twinkle=(t,i)=>{ const n=Math.floor(t*4+i*7)%22; return n<3?n+1:0; };        // วัดกับเจดีย์อยู่นิ่ง มีแค่ประกายวิบวับเป็นพัก ๆ
+const FRAME={pine:(b,t,i)=>b===null?0:[1,2,3,2][(Math.floor(b*2)+i%2*2+8)%4], palm:(b,t,i)=>b===null?0:[1,2,3,2][(Math.floor(b)+i%2*2+8)%4],
+  beach:b=>b===null?0:(Math.floor(b)+4)%4, durian:b=>b!==null&&(Math.floor(b)+16)%16>=12?1:0, white:(b,t,i)=>twinkle(t,i), bigchedi:(b,t,i)=>twinkle(t,i),
+  boat:(b,t,i)=>Math.floor(t*3.2+i)%4, bridge:()=>0};
+const ALIVE={white:1,bigchedi:1,boat:1,bridge:1};        // ขยับแม้ไม่มีเพลง
+const BOAT=(t,i)=>{ const w=t*.16+i*1.7, c=Math.cos(w)*5; return [Math.sin(w)*13, Math.max(-1,Math.min(1,c))]; };      // แล่นไปกลับ ค่อย ๆ กลับลำตอนสุดทาง
 // สัตว์แต่ละตัวจำท่าของตัวเองไว้ (ดู map/animals.js) มีท่าอื่นนอกจากเต้น จึงขยับได้แม้ปิดเพลง
 const HERD={};
-const SCENE={cv:$("scene"),img:null,sheet:null,sk:"",vis:[],amp:0,raf:0,last:0,skip:false,half:false,slow:0,cap:2,box:null};
+const SCENE={cv:$("scene"),img:null,props:null,sheet:null,psheet:null,sk:"",vis:[],amp:0,raf:0,last:0,skip:false,half:false,slow:0,cap:2,box:null};
 // ตำแหน่งในเพลงนับเป็นจังหวะ (ทศนิยม = อยู่ระหว่างจังหวะ) ไม่มีเพลงคืน null
 function beatNow(){
   const b=BEATS[MUS.cur]; if(!BGM.on||!MUS.src||!b||BGM.ctx.state!=="running") return null;
@@ -4605,26 +4613,36 @@ function sceneLayout(force){
   c.style.transform=`translate(${x0}px,${y0}px)`; s.box=[x0,y0,x1,y1]; s.u=u;
   // ย่อแผ่นภาพให้พอดีขนาดที่ใช้จริงครั้งเดียว และทำให้มืดในโหมดกลางคืน
   const night=+getComputedStyle(document.documentElement).getPropertyValue("--night")||0, key=u.toFixed(3)+night;
-  if(s.sk!==key){ s.sk=key; const t=s.sheet=document.createElement("canvas"); t.width=Math.ceil(SCENERY.w*u); t.height=Math.ceil(SCENERY.h*u); const g=t.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(s.img,0,0,SCENERY.w*u,SCENERY.h*u);
-    if(night){ g.globalCompositeOperation="source-atop"; g.globalAlpha=night; g.fillStyle="#071327"; g.fillRect(0,0,t.width,t.height); } }
+  if(s.sk!==key){ s.sk=key; const fit=(im,W,H,q)=>{ if(!im) return null; const t=document.createElement("canvas"); t.width=Math.ceil(W*q); t.height=Math.ceil(H*q); const g=t.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(im,0,0,W*q,H*q);
+      if(night){ g.globalCompositeOperation="source-atop"; g.globalAlpha=night; g.fillStyle="#071327"; g.fillRect(0,0,t.width,t.height); } return t; };
+    s.sheet=fit(s.img,SCENERY.w,SCENERY.h,u); s.pu=u*1.2; s.psheet=fit(s.props,SCENEPROPS.w,SCENEPROPS.h,s.pu); }
   const names=Object.keys(SCENERY.k), ox=VB[0]+x0/k, oy=VB[1]+y0/k, ex=VB[0]+x1/k, ey=VB[1]+y1/k;
-  s.vis=SCENERY.i.filter(([,x,y])=>x>ox-24&&x<ex+24&&y>oy-26&&y<ey+44).map(([n,x,y,z],i)=>({n:names[n],r:SCENERY.k[names[n]],x:(x-ox)*u,y:(y-oy)*u,z,i,a:ANIMALS.kinds[names[n]]?HERD[n+":"+x+":"+y]=HERD[n+":"+x+":"+y]||ANIMALS.make(names[n]):null}));
-  s.night=night; s.live=s.vis.some(o=>o.a);
+  s.vis=SCENERY.i.filter(([,x,y])=>x>ox-24&&x<ex+24&&y>oy-26&&y<ey+44).map(([n,x,y,z],i)=>({n:names[n],r:SCENERY.k[names[n]],p:s.props&&SCENEPROPS.k[names[n]],x:(x-ox)*u,y:(y-oy)*u,z,i,a:ANIMALS.kinds[names[n]]?HERD[n+":"+x+":"+y]=HERD[n+":"+x+":"+y]||ANIMALS.make(names[n]):null}));
+  s.night=night; s.live=s.vis.some(o=>o.a||o.p&&ALIVE[o.n]);
   sceneDraw(beatNow()); sceneKick();
 }
 function sceneDraw(b){
   const s=SCENE,g=s.cv.getContext("2d"),u=s.u,A=b===null?0:s.amp; if(!s.sheet) return;
   g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,s.cv.width,s.cv.height);
   const f=b===null?0:b-Math.floor(b), sq=Math.cos(2*Math.PI*Math.pow(f,.8))*A, sway=b===null?0:Math.cos(Math.PI*b)*A;   // ยุบตรงจังหวะ แล้วยืดขึ้นก่อนจังหวะถัดไป
+  const T=performance.now()/1000, still=reduced();
   for(const o of s.vis){
     const [ax,ay,w,h,bx,by]=o.r, m=MOVES[o.n], z=o.z; let sy=1,k=0,r=0,dx=0,dy=0;
     if(m){ const v=o.a?o.a.dance:1; sy=1-m[0]*sq*v; k=-m[1]*sway*v; }
     else if(o.n==="cloud") dx=2.2*u*sway*(o.i%2?1:-1);
-    else if(o.n==="boat"){ r=.09*sway; dy=-1.2*u*sq; }
+    else if(o.n==="boat"){ r=(o.p?.03:.09)*sway; dy=-1.2*u*sq; }
     else if(o.n==="blade") r=b===null?0:(Math.floor(b)+f*f*(3-2*f))*Math.PI/6;
     const sx=(1+(1-sy)*.6)*z, c=Math.cos(r), n=Math.sin(r); sy*=z;
     g.setTransform(sx*c,sx*n,k*sy-n*sy,c*sy,o.x+dx,o.y+dy);
     if(o.a){ g.scale(u,u); ANIMALS.draw(g,o.a,s.night,u*o.z); continue; }
+    if(o.p){
+      const q=s.pu, put=(e,X)=>g.drawImage(s.psheet,e[0]*q,e[1]*q,e[2]*q,e[3]*q,e[4]*u+X*u,e[5]*u,e[2]*u,e[3]*u);
+      if(o.n==="boat"&&!still){ const [X,d]=BOAT(T,o.i); g.transform(Math.abs(d)<.3?(d<0?-.3:.3):d,0,0,1,X*u,0); }
+      put(o.p[FRAME[o.n](still?null:b,still?1.5:T,o.i)],0);
+      // รถไฟข้ามสะพานทุก 14 วินาที โผล่และหายไปที่ปลายสะพาน
+      if(o.n==="bridge"&&!still){ const v=T%14/6; if(v<1){ g.save(); g.beginPath(); g.rect(-18.6*u,-15*u,37.2*u,15*u); g.clip(); put(SCENEPROPS.k.train[0],-24+48*v); g.restore(); } }
+      continue;
+    }
     g.drawImage(s.sheet,ax*u,ay*u,w*u,h*u,bx*u,by*u,w*u,h*u);
   }
 }
@@ -4640,7 +4658,7 @@ function sceneTick(t){
   sceneKick();
 }
 function sceneKick(){ if(!SCENE.raf&&SCENE.img&&!reduced()) SCENE.raf=requestAnimationFrame(sceneTick); }
-(function(){ const im=new Image(); im.onload=()=>{ SCENE.img=im; sceneLayout(true); sceneKick(); }; im.src="map/scenery.webp"; ANIMALS.load(()=>sceneLayout(true));
+(function(){ const im=new Image(); im.onload=()=>{ SCENE.img=im; sceneLayout(true); sceneKick(); }; im.src="map/scenery.webp"; const pr=new Image(); pr.onload=()=>{ SCENE.props=pr; SCENE.sk=""; sceneLayout(true); }; pr.src="map/props.webp"; ANIMALS.load(()=>sceneLayout(true));
   $("map").addEventListener("scroll",()=>sceneLayout(false),{passive:true});
   new ResizeObserver(()=>sceneLayout(true)).observe($("map")); matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>sceneLayout(true)); })();
 
