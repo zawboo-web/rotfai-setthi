@@ -436,7 +436,7 @@ table.rep th{font-size:12px;color:var(--muted);font-weight:600}
 <div class="modal-wrap" id="modalWrap" hidden><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 
 <script src="map/scenery.js"></script>
-<script src="map/props.js"></script>
+<script src="map/props.js?v=2"></script>
 <script src="map/animals.js"></script>
 <script>
 'use strict';
@@ -4661,7 +4661,7 @@ function sceneTick(t){
   sceneKick();
 }
 function sceneKick(){ if(!SCENE.raf&&SCENE.img&&!reduced()) SCENE.raf=requestAnimationFrame(sceneTick); }
-(function(){ const im=new Image(); im.onload=()=>{ SCENE.img=im; sceneLayout(true); sceneKick(); }; im.src="map/scenery.webp"; const pr=new Image(); pr.onload=()=>{ SCENE.props=pr; SCENE.sk=""; sceneLayout(true); }; pr.src="map/props.webp"; ANIMALS.load(()=>sceneLayout(true));
+(function(){ const im=new Image(); im.onload=()=>{ SCENE.img=im; sceneLayout(true); sceneKick(); }; im.src="map/scenery.webp"; const pr=new Image(); pr.onload=()=>{ SCENE.props=pr; SCENE.sk=""; sceneLayout(true); }; pr.src="map/props.webp?v=2"; ANIMALS.load(()=>sceneLayout(true));
   $("map").addEventListener("scroll",()=>sceneLayout(false),{passive:true});
   new ResizeObserver(()=>sceneLayout(true)).observe($("map")); matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>sceneLayout(true)); })();
 
