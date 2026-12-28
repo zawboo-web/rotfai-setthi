@@ -29,5 +29,5 @@
 - `prepare_cards.py` แปลงภาพการ์ด
 - `tools/map_land.py` สร้างเส้นประเทศเพื่อนบ้านและแม่น้ำบนแผนที่ (ข้อมูล Natural Earth)
 - `map/` แผนที่ วาดจาก `tools/map_art/draw.js` (ย้ายช่องหรือถนนแล้วต้องรันใหม่) `land_*.webp` คือพื้นหลัง `scenery.*` คือต้นไม้ เนินเขา และตึกที่เด้งตามเพลง
-- `map/animals.js` สัตว์บนแผนที่และอิริยาบถ (เต้น พัก กินหญ้า หันมอง หาว หลับ และนกบิน) ใช้ภาพวาด `map/elephant.webp` `map/dino.webp` `map/naga.webp` `map/bird.webp` ที่ตัดด้วย `tools/map_art/sprites.py` จากภาพ 8 ท่าพื้นสีเดียว
+- `map/animals.js` สัตว์บนแผนที่และอิริยาบถ (เต้น พัก กินหญ้า หันมอง หาว หลับ นกบิน และผีตาโขน) ใช้ภาพวาด `map/elephant.webp` `map/dino.webp` `map/naga.webp` `map/bird.webp` `map/mask.webp` ที่ตัดด้วย `tools/map_art/sprites.py` จากภาพ 8 ท่าพื้นสีเดียว
 - `tools/map_art/beats.py` หาจังหวะเพลงให้ของบนแผนที่เด้งตาม (เปลี่ยนไฟล์เพลงแล้วต้องรันใหม่)

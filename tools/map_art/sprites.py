@@ -26,6 +26,9 @@ KINDS = {
     "naga": dict(scale=12.6, around=(142, 230, 408, 8), foot=107, low={}, tail_up=True, calm=(16, -32, 64), poses=[
         (80, 422, 118, 275), (463, 422, 502, 275), (801, 422, 873, 275), (1232, 422, 1270, 275),
         (79, 935, 113, 792), (463, 935, 501, 792), (844, 935, 878, 792), (1230, 935, 1264, 792)]),
+    "mask": dict(scale=15, around=(166, 190, 454, 10), foot=0, low={}, poses=[
+        (196, 468, None, None), (516, 460, None, None), (972, 460, None, None), (1350, 470, None, None),
+        (189, 985, None, None), (584, 984, None, None), (963, 977, None, None), (1326, 977, None, None)]),
     # นกไม่มีพื้น จุดอ้างอิงคือกลางตัว
     "bird": dict(scale=14, around=(170, 162, 160, 200), foot=0, low={}, flying=True, poses=[
         (201 + n % 4 * 384, 245 + n // 4 * 512, None, None) for n in range(8)]),
@@ -43,6 +46,11 @@ def cut_key(rgb, calm=None):
         amount, full = np.minimum(r, b) - g, min(key[0], key[2]) - key[1]
     a = 1 - np.clip(amount / full, 0, 1)
     a = np.clip((a - .08) / .9, 0, 1)
+    # ข้างในตัวทึบเสมอ แม้สีจะอมชมพูคล้ายพื้นหลัง และลดสีชมพูที่ซึมเข้ามา
+    solid = nd.binary_erosion(a > .5, iterations=5)
+    if key[1] < key[0]:
+        c[..., 2] = np.where(solid & (np.minimum(r, b) - g > 10) & (r > b), g + 10, b)
+    a[solid] = 1
     out = (c - (1 - a[..., None]) * key) / np.maximum(a[..., None], .05)
     out = np.clip(out, 0, 255)
     if calm:
@@ -63,7 +71,7 @@ def main():
     mid = {i: [(s.start + s.stop) / 2 for s in cells[i - 1]] for i in big}
     px = OUT_PER_UNIT / k["scale"]
     w, h = round((left + right) * px), round((up + down) * px)
-    rows = 1 if k.get("flying") else 2
+    rows = 2 if any(p[3] is not None for p in k["poses"]) else 1
     sheet = Image.new("RGBA", (w * 8, h * rows))
     for n, (leg, ground, tx, ty) in enumerate(k["poses"]):
         cx, cy = n % 4 * 384 + 192, n // 4 * 512 + 256
